@@ -1,0 +1,168 @@
+﻿SPRECHZETTEL · WIE FUNKTIONIERT KÜNSTLICHE INTELLIGENZ?
+Lukas · Folien 1–10     Furkan · Folien 11–23
+
+ZEITPLAN FÜR DIE PROBE
+Bei rund 140 gesprochenen Wörtern pro Minute dauert der geplante Vortrag etwa 23 Minuten. Die Zeitfenster neben den Folien zeigen die laufende Zeit ab Beginn. Fragen nach dem Vortrag kommen zusätzlich.
+00:00–05:00   Lukas · Grundlagen, Aufbau und Funktionsweise
+05:00–12:40   Furkan · Risiken und Beispiele
+12:40–21:40   Furkan · EU AI Act und Fallübung
+21:40–23:20   Furkan · Fazit und Abschlussfrage
+
+Für eine Vortragsdauer von mindestens 20 Minuten die Sprechpassagen vortragen und die drei Arbeitsphasen einhalten: 20 Sekunden Textvergleich, 20 Sekunden zum Nachrechnen und 45 Sekunden für die Fallfrage. Alle drei haben eine vorbereitete Auflösung. Der Ablauf funktioniert auch ohne Wortmeldungen. Die Clips im Technikteil können einzeln gezeigt werden.
+
+LUKAS
+
+01   Der Weg eines Signals   [00:00–00:20]
+„Wenn ich einem Sprachmodell eine Frage stelle, erscheint eine Antwort Wort für Wort. Was passiert eigentlich zwischen meiner Eingabe und dieser Antwort? Um das zu verstehen, schauen wir zuerst in den kleinsten Baustein eines neuronalen Netzes.“
+Auf der Grafik den Weg von oben nach unten zeigen: Eingabe, Zwischenschichten, Ausgabe.
+
+02   Die Leitfrage   [00:20–00:30]
+„Wir verfolgen zuerst eine Zahl durch ein Neuron. Dann setzen wir viele Neuronen zu Schichten zusammen. Am Ende können wir damit erklären, wie ein Sprachmodell Text erzeugt.“ Auf Furkans Teil zu Fehlern und Verantwortung verweisen.
+
+03   Drei Begriffe einordnen   [00:30–00:50]
+„KI ist der Oberbegriff. Ein System kann etwa von Menschen formulierte Regeln anwenden. Beim maschinellen Lernen passen wir ein Modell mit Beispielen an. Neuronale Netze sind eine Familie solcher Modelle. Auf diese Bauweise zoomen wir jetzt.“
+Von außen nach innen auf die drei Felder zeigen.
+
+04   Gewichten   [00:50–01:15]
+„Denkt an einen Bildpunkt auf einem Schwarz-Weiß-Foto. Schwarz bekommt auf unserer Skala die Zahl 0 und Weiß die Zahl 1. Unser Bildpunkt ist ziemlich hell, also zum Beispiel 0,8. Eine Verbindung zum nächsten Neuron hat das Gewicht 0,5. Wenn wir beides multiplizieren, kommt dort 0,4 an.“
+Im Clip der Linie folgen. Das Gewicht gehört zur Verbindung. Bei einem anderen Bild ändert sich die Eingabe. Das trainierte Gewicht gilt weiter.
+
+05   Addieren   [01:15–01:50]
+„Links ist es hell, rechts dunkel. Links erhalten wir 0,8 mal 0,5, also 0,4. Rechts haben wir 0,2 mal minus 0,5, also minus 0,1. Das Neuron addiert beide Beiträge. Übrig bleiben 0,3.“
+Kurze Rückfrage: „Was passiert, wenn beide Bildpunkte gleich hell sind?“ Hier heben sich die Beiträge auf. Damit zeigt das einfache Beispiel, wie eine Verbindungskombination auf einen Unterschied im Bild reagieren kann.
+Im Clip bedeutet Σ zusammenzählen. Die Animation verwendet hier mehr Eingaben und andere Zahlen.
+
+06   Aktivieren   [01:50–02:25]
+„Jetzt kommen zwei Dinge hinzu. Zuerst ein gelernter Zusatzwert, der Bias. Mit plus 0,2 kommen wir von 0,3 auf 0,5. Dann folgt die Kurve. Lest bei 0,5 unten ab, geht hoch zur Kurve und nach links. Das Neuron gibt rund 0,62 weiter.“
+„Warum eine Kurve? Mit lauter geraden Rechenregeln bliebe auch ein Stapel von Schichten insgesamt linear. Nichtlineare Aktivierungen ermöglichen es, kompliziertere Zusammenhänge zu lernen.“
+Bei Rückfragen: Sigmoid(z) = 1 / (1 + exp(−z)). Das Beispiel zeigt ein Zwischensignal. Andere Neuronen können andere Aktivierungsfunktionen verwenden.
+
+07   Schichten verbinden   [02:25–02:55]
+„Jetzt zoomen wir heraus. Jeder Kreis in einer Zwischenschicht steht für eine Recheneinheit wie die von eben. Jede Linie hat ein Gewicht. Wo die helle Linie endet, wird der berechnete Wert zur Eingabe einer neuen Rechnung.“
+„Bei Bildern können erste Schichten auf Kanten reagieren. Aus mehreren Kanten können spätere Schichten Hinweise auf eine Form gewinnen.“ Die Verbindungslinien im Bild sind ein vereinfachtes Schema. V zeigt den Übergang vom einzelnen Neuron zum Netz.
+
+08   Ein Transformer verarbeitet Text   [02:55–03:45]
+„Wie kommen nun Wörter in so ein Netz? Ein Tokenizer zerlegt den Text in Bausteine. Ein Baustein kann ein Wort, ein Wortteil oder ein Satzzeichen sein. Jeder wird durch eine Liste von Zahlen dargestellt. Das Modell berücksichtigt außerdem die Reihenfolge.“
+„Nehmen wir das Wort Bank. In ‚Ich sitze auf der Bank‘ liefert ‚sitze‘ einen anderen Zusammenhang als ‚Geld‘ in einem Satz über eine Bank. Attention lässt das Netz je nach Kontext unterschiedlich viel Information von anderen Textstellen übernehmen. In jedem Block verarbeitet ein weiteres Netz die so entstehenden Werte. Viele solche Blöcke bauen aufeinander auf.“
+Im Clip zuerst auf eine Zeile des gelben Rasters zeigen. Hellere Felder stehen für größere Attention-Gewichte. Danach erscheint der Block mit Attention und MLP, einem kleinen neuronalen Netz. Für die Funktionsweise reicht diese Beobachtung.
+Bei Rückfragen: Die Attention-Gewichte im Raster werden für den aktuellen Text berechnet. Die Modellparameter, mit denen sie berechnet werden, wurden im Training gelernt.
+
+09   Training und Einsatz   [03:45–04:20]
+„Woher kommen diese Parameter? Im Vortraining zeigt man einem Sprachmodell Textanfänge. Das nächste Token im Trainingstext ist bekannt. Das Modell berechnet Wahrscheinlichkeiten. Hat es dem tatsächlichen Token eine geringe Wahrscheinlichkeit gegeben, ist der Fehler größer.“
+„Der Fehler wird rückwärts durch das Netz verfolgt. So lässt sich berechnen, in welche Richtung sich die einzelnen Gewichte ändern sollen. Sehr viele kleine Anpassungen formen das Modell. Zur Prüfung verwenden wir zurückgelegte Texte.“
+„Später, bei einer normalen Anfrage, wendet das Modell seine Gewichte an. Diesen Einsatz nennen wir Inferenz.“
+
+10   Aus einem Token wird eine Antwort   [04:20–05:00]
+„Vervollständigt den Satz: ‚Die Katze sitzt auf der …‘.“ Zwei Antworten abwarten. Dann → drücken.
+„Matte und Treppe passen beide. Ein generatives Sprachmodell liefert für mögliche nächste Tokens Wahrscheinlichkeiten. Daraus wählt es eines aus, ergänzt den Text und rechnet erneut. So entsteht Stück für Stück eine ganze Antwort.“
+Im Video sieht man denselben Vorgang an einem englischen Satz. Die deutschen Vorschläge auf der Folie sind illustrative Fortsetzungen.
+Übergabe: „Jetzt wissen wir, wie Text entsteht. Furkan zeigt, was sich daraus für die Zuverlässigkeit und den Einsatz solcher Systeme ergibt.“
+
+FURKAN
+
+11   Drei Fragen für den Praxiseinsatz   [05:00–06:20]
+Fangen wir mit dem an, was Lukas gerade gezeigt hat. Das Sprachmodell kann einen angefangenen Satz sinnvoll fortsetzen. Damit kann ich mir zum Beispiel aus einem langen Sitzungsprotokoll in wenigen Sekunden einen kurzen Entwurf für mein Team machen lassen. Alle erfahren schneller, worüber gesprochen wurde. Aber was genau muss ich wissen, bevor ich diesen Entwurf verschicke?
+
+Ich würde drei Fragen stellen. Die erste lautet: Stimmt die Ausgabe mit der Quelle überein? Das lässt sich überprüfen, indem ich eine konkrete Behauptung im Original suche. Die zweite lautet: Wen trifft es, wenn das Modell Fehler macht? Ein falscher Satz in meinen privaten Notizen hat andere Folgen als eine falsche Bewertung, die darüber entscheidet, wer zu einem Bewerbungsgespräch kommen darf. Meine dritte Frage kommt sogar vor der Ausgabe: Welche Daten gebe ich überhaupt ein? In einem Protokoll können persönliche Angaben stehen, obwohl ich nur eine Zusammenfassung der Tagesordnung brauche.
+
+An den nächsten Beispielen probieren wir diese Fragen einzeln aus. Beginnen wir mit der ersten. Ihr braucht dafür weder eine Formel noch Vorkenntnisse über das Modell. Ihr braucht nur den Text, den es zusammenfassen sollte.
+
+12   Quelle und Ausgabe vergleichen   [06:20–08:05]
+Links steht ein kurzer Ausschnitt aus einem erfundenen Sitzungsprotokoll. Rechts seht ihr die Zusammenfassung. Stellt euch vor, ihr seid für die Einladung verantwortlich. Sucht bitte die Stellen, an denen die rechte Seite mehr verspricht als die linke.
+
+[Regie] 20 Sekunden zum Lesen und Vergleichen lassen.
+
+Im Protokoll steht: Wir prüfen den vierzehnten Mai. In der Zusammenfassung steht der Termin schon fest. Außerdem wurde der Raum erst angefragt. Die Zusammenfassung macht daraus eine Buchung. Das Datum selbst wurde korrekt übernommen. Gerade deshalb kann man den Fehler beim schnellen Lesen übersehen. Der Fehler steckt hier in zwei kleinen Wörtern: „prüfen“ und „angefragt“. Beide beschreiben etwas Vorläufiges.
+
+Aus dem Technikteil wissen wir, warum so ein Satz entstehen kann. Beim Erzeugen bewertet das Modell mögliche Fortsetzungen. Ein Satz wie „Der Raum ist bereits gebucht“ kann sprachlich hervorragend passen. Ob eine Buchungsbestätigung vorliegt, ist eine andere Frage. In diesem Beispiel lässt sie sich nur anhand des Protokolls oder durch Nachfrage bei der zuständigen Person beantworten.
+
+Was würde ich mit dem Entwurf machen? Ich könnte schreiben: „Das Team prüft den vierzehnten Mai. Die Bestätigung für den Raum steht aus.“ Dann kann das Team sinnvoll weiterarbeiten. Ich habe dafür die Behauptung geprüft und die Unsicherheit der Quelle erhalten. Genau das können wir an einer einzelnen Ausgabe kontrollieren.
+
+13   Eine gute Gesamtquote kann täuschen   [08:05–09:55]
+Bei einer einzelnen Zusammenfassung konnte ich den Fehler sehen. Wie sieht es aus, wenn ein System hundert Menschen bewertet? In unserer kleinen Rechnung wurden alle hundert Bewerbungen unabhängig von der Software als geeignet beurteilt. Die Zahlen sind erfunden. Wir wissen hier also ausnahmsweise, wer hätte eingeladen werden sollen.
+
+Schaut zunächst nur auf die letzte Zeile. Sechsundachtzig von hundert geeigneten Personen wurden eingeladen. Was würdet ihr über die Qualität sagen, wenn das die einzige Zahl im Bericht wäre? Rechnet jetzt die beiden Gruppen getrennt nach.
+
+[Regie] 20 Sekunden zum Nachrechnen geben. Auf die Spalten „Geeignet“ und „Eingeladen“ zeigen.
+
+In Gruppe A wurden einundachtzig von neunzig Personen eingeladen. Das sind neunzig Prozent. In Gruppe B wurden fünf von zehn eingeladen, also nur die Hälfte. Die Gesamtquote ist trotzdem sechsundachtzig Prozent, weil die viel größere Gruppe A die Zahl stark bestimmt. In Gruppe A haben neun Personen eine Einladung verpasst, in B fünf. Betrachtet man nur diese absoluten Zahlen, fällt das Problem ebenfalls kaum auf. Für eine einzelne geeignete Person in Gruppe B war das Risiko einer verpassten Einladung aber viel größer.
+
+Was folgt daraus? Der Unterschied ist ein Anlass, genauer hinzusehen. Bei nur zehn Personen in Gruppe B verändert schon eine einzige Entscheidung die Quote um zehn Prozentpunkte. Für eine belastbare Aussage würden wir weitere Fälle prüfen, die Eignungsbewertung hinterfragen und untersuchen, welche Merkmale zur Ablehnung beigetragen haben.
+
+14   Zwei reale Untersuchungen   [09:55–11:20]
+Dass Unterschiede zwischen Gruppen vorkommen können, lässt sich an zwei dokumentierten Beispielen zeigen. Reuters berichtete über einen Prototyp von Amazon zur Bewertung von Bewerbungen. Zum Lernen standen frühere Bewerbungen zur Verfügung, überwiegend von Männern. Das System wertete unter anderem Lebensläufe ab, in denen bestimmte Hinweise auf Frauenvereine auftauchten. Ob jemand für die konkrete Stelle geeignet war, konnte man aus einer solchen Formulierung kaum ableiten. Amazon gab das Projekt auf.
+
+Der zweite Fall betrifft Gesichtserkennung. Das US-Forschungsinstitut NIST hat hundertneunundachtzig Algorithmen untersucht. Bei vielen unterschieden sich die Fehlerraten zwischen Bevölkerungsgruppen. Für die Interpretation macht es einen Unterschied, was die Software tun sollte. Beim Entsperren eines Geräts wird etwa ein Gesicht mit einem hinterlegten Bild verglichen. Bei der Suche in einem großen Bildbestand können dagegen viele Personen als mögliche Treffer auftauchen. Ein falscher Treffer kann dort jemand anderen unter Verdacht bringen.
+
+Beide Beispiele helfen uns, gezielter zu fragen. Woher stammen die Beispiele, an denen ein System gelernt hat? Welche Fehler beobachten wir bei welcher Aufgabe? Und welche Folgen haben gerade diese Fehler? Die Messung eines Unterschieds und die Erklärung seiner Ursache sind zwei verschiedene Arbeitsschritte. Hier bedeutet das Wort Bias eine systematische Verzerrung. Auf der Neuron-Folie war mit demselben Wort der gelernte Zusatzwert gemeint.
+
+15   Risiken beginnen schon bei der Eingabe   [11:20–12:40]
+Bleiben wir in der Personalabteilung. Eine Kollegin möchte eine freundliche Einladung zum Vorstellungsgespräch formulieren. Sie hat den gesamten Lebenslauf offen. Es wäre bequem, alles in einen Assistenten zu kopieren und nur noch zu schreiben: „Mach mir daraus eine Einladung.“
+
+Überlegt kurz, welches Detail aus dem Lebenslauf die Software wirklich braucht, um einen freundlichen Satz zu formulieren. Für unseren Entwurf genügen der Anlass, der gewünschte Ton und Platzhalter für Name und Datum. Die Wohnanschrift, ein Foto oder medizinische Angaben tragen zur Formulierung überhaupt nichts bei. Der fertige Entwurf kann später im dafür vorgesehenen System ergänzt werden. Schon die Art, wie ich eine Aufgabe stelle, kann also den Umfang der übermittelten Daten stark verändern.
+
+Hier begegnen uns zwei voneinander unabhängige Fragen. Die Einladung kann sprachlich gelungen sein, und dennoch könnten unnötige personenbezogene Informationen an einen Dienst gelangt sein. Umgekehrt kann ein Entwurf mit Platzhaltern sachlich falsch sein. Ich muss sowohl den Umgang mit den Eingaben als auch die Qualität der Ausgabe beurteilen. Für den ersten Punkt gibt es bereits einen Grundsatz in der Datenschutz-Grundverordnung: Daten sollen auf das für den Zweck erforderliche Maß beschränkt sein. Der AI Act kommt als weiterer rechtlicher Rahmen hinzu.
+
+16   Welche Frage der AI Act stellt   [12:40–13:55]
+Die europäische KI-Verordnung wird kurz EU AI Act genannt. Ihr Ziel ist unter anderem, Sicherheit und Grundrechte von Menschen zu schützen. Für unseren Vortrag ist besonders interessant, wie sie an die Technik anknüpft. Aus der Anzahl der Schichten oder der Größe eines Modells allein erfahren wir noch wenig darüber, welche Pflichten bei einem konkreten Einsatz gelten.
+
+Nehmt ein Unternehmen, das einen digitalen Assistenten für sein Karriereportal einkauft. Bevor wir eine Risikostufe nennen, brauchen wir eine Tätigkeitsbeschreibung. Gibt das System nur Auskunft über Bewerbungsfristen? Liest es Unterlagen und erzeugt eine Rangliste? Oder fasst es einen Text für eine Person zusammen, die ohnehin das ganze Original prüft? All das kann im Prospekt eines Produkts sehr ähnlich klingen. Für betroffene Menschen kann es einen erheblichen Unterschied machen.
+
+Ich würde daher von oben nach unten vorgehen. Was genau soll das System tun? Welche Person kann die Ausgabe begünstigen oder benachteiligen? Und wie stark beeinflusst die Ausgabe eine nachfolgende Entscheidung? Erst danach prüfen wir die passende gesetzliche Regelung. Wir benutzen dafür jetzt die vier Stufen, mit denen die Europäische Kommission den risikobasierten Ansatz erklärt.
+
+17   Die Übersicht von unten nach oben lesen   [13:55–15:30]
+Unten beginnt die Tabelle mit minimalem Risiko. Stellt euch eine Figur in einem Videospiel vor, die mit Hilfe von KI einen Weg durch eine virtuelle Landschaft findet. Ein falscher Schritt kann das Spiel ungeschickt wirken lassen. Für diese gewöhnliche Anwendung greifen keine besonderen Hochrisikoanforderungen.
+
+Eine Zeile höher geht es um Transparenz. Wenn ich auf einer Webseite Fragen stelle, soll ich grundsätzlich erkennen können, dass ich mit einem KI-System spreche. Für eine Person kann diese Information wichtig sein: Sie könnte zum Beispiel bei einer persönlichen Angelegenheit lieber eine zuständige Mitarbeiterin erreichen wollen. Das Gesetz berücksichtigt, ob der Einsatz von KI unter den Umständen ohnehin offensichtlich ist.
+
+Die nächste Zeile betrifft Hochrisiko-KI. Wer Bewerbungen durch eine Software bewerten und vorsortieren lässt, beeinflusst den Zugang zu Arbeit. Für erfasste Systeme müssen Risiken behandelt, Leistung und Grenzen dokumentiert und menschliche Aufsicht ermöglicht werden. Ein solcher Einsatz kann unter den gesetzlichen Bedingungen zulässig sein.
+
+Ganz oben stehen bestimmte verbotene Praktiken. Ein Beispiel ist Social Scoring, wenn eine Bewertung sozialen Verhaltens zu Nachteilen in einem sachfremden Zusammenhang führt und die gesetzlichen Voraussetzungen erfüllt sind. Eine Behörde dürfte also nicht einfach aus beliebigen Verhaltensdaten einen umfassenden sozialen Wert ableiten und daran sachfremde Nachteile knüpfen. Die vier Zeilen sind eine Lernhilfe. In der Praxis können Pflichten zusammenkommen: Auch ein System mit hohem Risiko kann zusätzlich Transparenzpflichten auslösen.
+
+18   Fallfrage an das Publikum   [15:30–17:20]
+Jetzt seid ihr die Personalabteilung. Auf dem Bildschirm stehen zwei Systeme desselben Betriebs. Fall A ist ein Chatbot für allgemeine Fragen. Eine Bewerberin fragt etwa, bis wann sie Unterlagen einreichen kann. Der Bot nennt die veröffentlichte Frist. Er erstellt weder ein Profil noch eine Rangliste. In Fall B nimmt eine andere Software Lebensläufe entgegen und sortiert sie nach einer errechneten Eignung. Das Team betrachtet für die Einladung nur die ersten zwanzig.
+
+Nehmt euch zu zweit zwei Fragen vor. Erstens: Was passiert für eine Bewerberin ganz konkret, wenn die Ausgabe falsch ist? Zweitens: Welche Schutzmaßnahme würdet ihr zuerst verlangen? Ein Beispiel für eine präzise Antwort wäre: „Die betroffene Person sollte erfahren können, dass …“ oder „Die zuständige Fachkraft sollte eingreifen können, wenn …“.
+
+[Regie] 45 Sekunden für die Fallarbeit einhalten. Bei einem kleinen Publikum in Einzelarbeit überlegen lassen. Danach auf die nächste Folie schalten.
+
+Haltet eure Antworten an den beiden Fragen fest. Wir vergleichen sie jetzt mit der rechtlichen Einordnung. Achtet darauf, ob eure Maßnahme genau die Stelle trifft, an der der mögliche Schaden entsteht.
+
+19   Die beiden Fälle auflösen   [17:20–18:50]
+Gehen wir die Fälle durch. In Fall A erhält die Bewerberin eine allgemeine Auskunft. Der Bot kann eine Frist falsch wiedergeben. Dafür hilft es praktisch, die offizielle Ausschreibung zu verlinken. Rechtlich ist hier vor allem die Transparenz bei direkter Interaktion wichtig. Nach Artikel fünfzig muss der Anbieter das System grundsätzlich so gestalten, dass Menschen die Interaktion mit KI erkennen können. Für offensichtliche Fälle gibt es die erwähnte Ausnahme. Eine gut sichtbare Kennzeichnung am Beginn des Gesprächs wäre eine verständliche Umsetzung.
+
+In Fall B verändert derselbe technische Grundgedanke die Chancen einer Person. Stellen wir uns vor, eine geeignete Bewerberin bekommt Rang einundzwanzig. Ihre Unterlagen sind formal eingegangen, aber wegen dieser Rangfolge prüft sie niemand mehr. Damit beeinflusst das System das Auswahlverfahren wesentlich. Anhang drei der Verordnung nennt Systeme zur Analyse und Filterung von Bewerbungen sowie zur Bewertung von Bewerbenden ausdrücklich. Unser konkreter Fall fällt typischerweise unter Hochrisiko-KI.
+
+Warum ist das Wort „konkret“ wichtig? Für bestimmte eng begrenzte oder vorbereitende Tätigkeiten enthält Artikel sechs Ausnahmen unter Voraussetzungen. Ein bloßer Hinweis, dass am Ende ein Mensch unterschreibt, entscheidet die Einstufung aber nicht. In unserem Beispiel wählt das Team gerade anhand der vorgeschlagenen Rangfolge aus. Deshalb müssen wir uns nun anschauen, wer die Software entwickelt und wer sie in diesem Verfahren einsetzt.
+
+20   Aufsicht im Betrieb konkret machen   [18:50–20:15]
+Auf der linken Seite steht der Anbieter, in unserem Beispiel ein Softwareunternehmen. Es muss unter anderem klären, für welchen Zweck es das System anbietet und welche vorhersehbaren Risiken dabei auftreten. Wenn es das Produkt für die Bewerberauswahl anbietet, braucht die Personalabteilung verständliche Informationen. Mit welchen Daten wurde geprüft? Welche Fehler sind bekannt? Für welche Einsatzbedingungen liegen belastbare Ergebnisse vor? Dazu kommen weitere Anforderungen, etwa an Dokumentation, Protokollierung, Genauigkeit und Robustheit.
+
+Rechts steht der Betreiber. Das ist hier das Unternehmen, das die Software in seiner Personalabteilung verwendet. Es muss sie unter anderem gemäß Anleitung einsetzen, ihren Betrieb überwachen und die menschliche Aufsicht geeigneten Personen übertragen. Solche Personen brauchen Sachkenntnis, Unterstützung und vor allem die Befugnis, eine Empfehlung zu übergehen.
+
+Was würde das im Alltag heißen? Nehmen wir noch einmal die Bewerberin auf Rang einundzwanzig. Wenn die Fachkraft nur die ersten zwanzig Namen sehen darf, kann sie die Grenze kaum sinnvoll kontrollieren. Kann sie die Originalunterlagen einsehen, Hinweise auf zweifelhafte Bewertungen erkennen und eine Entscheidung ändern, bekommt die Aufsicht praktische Bedeutung. Eine Stichprobe rund um die Auswahlgrenze wäre eine mögliche betriebliche Kontrolle. Das ist ein Beispiel für die Ausgestaltung. Die konkreten Prüfungen müssen zum System und zu seinem Einsatzzweck passen.
+
+21   Wann welche Regeln gelten   [20:15–21:40]
+Zum Schluss des Rechtsblocks lohnt sich ein Blick auf die Zeitachse. Eine Verordnung kann bereits in Kraft sein, während einzelne Vorschriften erst später angewendet werden. Beim AI Act ist genau diese Staffelung wichtig. Die folgenden Daten sind ausgewählte Stationen mit Stand Dezember zweitausendsechsundzwanzig.
+
+Seit dem zweiten Februar zweitausendfünfundzwanzig gelten unter anderem erste Verbote bestimmter Praktiken sowie die Vorgaben zur KI-Kompetenz. Seit dem zweiten August zweitausendsechsundzwanzig greifen unter anderem die Transparenzregeln für die direkte Interaktion mit einem Chatbot. Unser Fall A gehört also zu einem Bereich, dessen hier besprochene Transparenzvorschrift bereits anwendbar ist.
+
+Für die erfassten Hochrisiko-Anwendungen nach Anhang drei ist auf dieser Folie der zweite Dezember zweitausendsiebenundzwanzig entscheidend. Dazu gehört die Bewerberauswahl aus Fall B. Für bestimmte KI-Systeme in regulierten Produkten, etwa sicherheitsrelevante Komponenten, folgt eine weitere Stufe am zweiten August zweitausendachtundzwanzig. Auf der Folie ist die aktuelle Übersicht der Kommission verlinkt.
+
+Ihr müsst euch für das Verständnis nicht alle vier Daten merken. Nehmt die Frage aus der Übung mit: Über welches System und welche konkrete Pflicht sprechen wir? Erst dann kann man den passenden Zeitpunkt nachschlagen. Auch vor dem Anwendungsbeginn einzelner KI-Vorschriften können beispielsweise Datenschutz- und Antidiskriminierungsrecht für einen Betrieb bereits relevant sein.
+
+22   Die technische und die rechtliche Leitfrage verbinden   [21:40–23:00]
+Zum Abschluss gehen wir zurück zu der Frage, mit der Lukas begonnen hat. Wie entsteht aus einer Eingabe eine Ausgabe? Ein Neuron nimmt Zahlen auf, gewichtet sie und gibt ein Signal an die nächste Schicht weiter. Viele verbundene Schichten können damit komplexe Muster verarbeiten. Woher stammen die Gewichte? Beim Training werden sie entlang eines Lernziels schrittweise angepasst. Ein generatives Sprachmodell benutzt diese gelernten Gewichte dann bei jeder Fortsetzung erneut.
+
+Der zweite Teil unseres Vortrags setzt genau dort an. Ein Modell kann sein gelerntes Muster anwenden und dennoch etwas erzeugen, das für den konkreten Zweck ungeeignet ist. Im Protokoll haben schon zwei veränderte Aussagen gereicht. Bei der Bewerberauswahl hat eine Gesamtzahl verdeckt, wie unterschiedlich die Chancen auf eine Einladung verteilt waren.
+
+Wenn ihr morgen ein neues KI-Produkt seht, könnt ihr zwei Dinge getrennt erklären. Erstens den technischen Weg von den Eingaben über das Modell bis zur Ausgabe. Zweitens den Weg von dieser Ausgabe zu einer Entscheidung über Menschen. Wer beide Wege beschreiben kann, versteht sowohl den Nutzen der Technik als auch die Frage, warum wir ihren Einsatz überprüfen und in bestimmten Bereichen besonders regeln.
+
+23   Abschluss und Quellen   [23:00–23:20]
+Unsere letzte Frage geht an euch. Bei welcher der drei Anwendungen würdet ihr persönlich eine eigene Überprüfung verlangen: bei der Zusammenfassung eines Protokolls, bei der Auskunft zu einer Bewerbungsfrist oder bei einer Rangliste für Einladungen? Entscheidet euch für einen Fall und nennt den möglichen Fehler und seine Folge. Vielen Dank fürs Zuhören.
+
+BEDIENUNG
+→, Bild ab oder Leertaste: weiter. Auf Folie 10 blendet der erste Schritt eine Fortsetzung ein.
+← oder Bild auf: zurück. Pos1 / Ende: erste oder letzte Folie. F: Vollbild.
+V auf Folien 4–8 und 10 öffnet den passenden Clip aus dem Originalvideo. Esc schließt ihn. Bei reduzierter Bewegung Wiedergabe im Clip starten.
+Die Fachquellen stehen auf der letzten Folie. Die Gestaltung folgt dem lokalen Design Atlas und den Prinzipien von Garner & Alley (2013) sowie Mayer & Moreno (2003).
