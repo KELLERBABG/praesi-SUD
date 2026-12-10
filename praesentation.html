@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI, Machine Learning &amp; Neuronale Netze – Grundlagen und EU AI Act</title>
+<style>
+  @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/PlexSans.ttf") format("truetype");font-weight:100 700;font-display:swap}
+  @font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/PlexMono-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/PlexMono-Medium.ttf") format("truetype");font-weight:500 700;font-display:swap}
+  :root{
+    --bg:#090B0E;
+    --ink:#ECEEF2;
+    --ink-2:#A3AAB6;
+    --ink-3:#9BA5B4;
+    --rule:rgba(255,255,255,.12);
+    --rule-strong:rgba(255,255,255,.24);
+
+    /* Semantic diagram accents (never used in headlines) */
+    --blue:#5894F2;
+    --orange:#E88B38;
+    --teal:#3CC4A2;
+    --red:#E05D54;
+    --gold:#DFC063;
+
+    --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+  #deck{position:fixed;inset:0;background:var(--bg)}
+  .slide{
+    position:absolute;inset:0;
+    padding:clamp(32px,4.8vh,56px) clamp(40px,5.5vw,88px) clamp(56px,7vh,76px);
+    display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;
+    transition:opacity .28s ease,visibility .28s;
+  }
+  .slide.active{opacity:1;visibility:visible}
+
+  /* Monochrome academic typography */
+  .label{
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);
+  }
+  h1,h2,h3,h4{color:var(--ink);font-weight:600;letter-spacing:-.02em}
+  h2.title{font-size:clamp(28px,3vw,40px);line-height:1.12;text-wrap:balance}
+  p.lead{font-size:clamp(14.5px,1.25vw,17px);line-height:1.55;color:var(--ink-2)}
+
+  /* ---------- 1 · Cover (Academic Lecture Frontispiece) ---------- */
+  #s1{padding:0}
+  .cover-shell{display:grid;grid-template-rows:auto 1fr;height:100%}
+  .cover-top{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:24px clamp(40px,5.5vw,88px);border-bottom:1px solid var(--rule);
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+  }
+  .cover-body{
+    padding:clamp(48px,8vh,96px) clamp(40px,5.5vw,88px) clamp(56px,7vh,80px);
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .cover-body h1{
+    font-size:clamp(40px,4.5vw,64px);line-height:1.06;letter-spacing:-.026em;max-width:860px;
+  }
+  .cover-body .sub{
+    margin-top:24px;font-size:clamp(16px,1.5vw,20px);line-height:1.58;color:var(--ink-2);max-width:600px;
+  }
+  .cover-meta{
+    display:grid;grid-template-columns:repeat(2,auto);gap:48px;justify-content:start;
+    padding-top:22px;border-top:1px solid var(--rule);
+  }
+  .cover-meta div span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+  .cover-meta div b{font-size:14px;font-weight:500;color:var(--ink)}
+
+  /* ---------- Rechenweg eines neuronalen Netzes ---------- */
+  .neuron-slide{
+    --board-gap:clamp(22px,3vw,48px);
+    --board-text:clamp(16px,1.4vw,21px);
+    --board-small:clamp(13px,1.08vw,16px);
+
+    --negative:#B39BEF;
+  }
+  .board-split{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:var(--board-gap);flex:1;align-items:center}
+  .board-copy h2{font-size:clamp(29px,3.8vw,52px);line-height:1.07;max-width:20ch;margin-top:18px;text-wrap:balance}
+  .board-copy .lead{font-size:var(--board-text);line-height:1.46;margin-top:16px;max-width:34ch}
+  .board-sequence{display:flex;flex-wrap:wrap;gap:6px 12px;list-style:none;padding-bottom:12px;border-bottom:1px solid var(--rule);color:var(--ink-2);font:500 clamp(11px,1vw,14px)/1.4 var(--mono)}
+  .board-sequence li[aria-current="step"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+  .board-sequence li + li::before{content:"·";display:inline-block;color:var(--ink-2);margin-right:12px}
+  .board-points{margin-top:20px;border-top:1px solid var(--rule)}
+  .board-points div{padding:10px 0;border-bottom:1px solid var(--rule)}
+  .board-points dt{font-weight:600;font-size:var(--board-text);line-height:1.25}
+  .board-points dd{margin-top:3px;font-size:var(--board-small);line-height:1.45;color:var(--ink-2)}
+  .board-fig{min-width:0;border-left:1px solid var(--rule);padding-left:var(--board-gap)}
+  .board-figure{width:100%;margin:0 auto}
+  .board-figure svg{width:100%;height:auto;display:block}
+  .board-figure svg text{font-family:var(--sans);fill:var(--ink-2)}
+  .board-figure svg .value{font-family:var(--mono);font-weight:500;fill:var(--ink)}
+  .board-fig figcaption:not(.readout){font-size:var(--board-small);line-height:1.45;color:var(--ink-2);margin-top:12px}
+  .board-video,.clip-close{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;
+    margin-top:17px;padding:7px 12px;border:1px solid var(--rule-strong);border-radius:6px;
+    background:transparent;color:var(--ink);font:500 14px/1.3 var(--sans);cursor:pointer;
+  }
+  .board-video:hover,.clip-close:hover{border-color:var(--ink)}
+  .board-video span{color:var(--ink-2);font-family:var(--mono);font-size:12px}
+  .clip-dialog{
+    position:fixed;inset:0;margin:auto;width:min(760px,calc(100% - 32px));max-height:calc(100% - 32px);
+    overflow:auto;padding:clamp(16px,3vw,32px);border:1px solid var(--rule-strong);border-radius:6px;
+    background:#101318;color:var(--ink);
+  }
+  .clip-dialog::backdrop{background:rgba(9,11,14,.86)}
+  .clip-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .clip-header h2{font-size:clamp(18px,2.4vw,28px)}
+  .clip-close{margin:0}
+  .clip-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px}
+  .clip-player{display:block;width:100%;height:min(55vh,460px);background:#0d1215;object-fit:contain}
+  .clip-copy{line-height:1.5;color:var(--ink-2)}
+  .clip-copy p + p{margin-top:10px}
+  .clip-copy .clip-credit{font-size:13px}
+  .clip-error{color:#FFB8AD}
+
+  @media (max-height:610px){.neuron-slide{bottom:52px;overflow:auto;padding-block:24px 18px}}
+  @media (max-width:760px){
+    .neuron-slide{bottom:60px;overflow:auto;padding:24px 20px 18px}
+    .board-split{grid-template-columns:minmax(0,1fr);align-content:start}
+    .board-sequence{column-gap:8px}
+    .board-sequence li + li::before{margin-right:8px}
+    .board-fig{border-left:0;border-top:1px solid var(--rule);padding:18px 0 0}
+    .board-figure{max-width:560px}
+  }
+  @media (max-width:520px){
+    .clip-body{grid-template-columns:minmax(0,1fr);gap:12px}
+    .clip-player{height:min(50vh,420px)}
+  }
+  @media print{.board-video,.clip-dialog{display:none!important}}
+
+  /* ---------- 2 · Agenda (Asymmetric 35/65 Syllabus) ---------- */
+  .syllabus{display:grid;grid-template-columns:.38fr .62fr;gap:clamp(32px,5vw,72px);flex:1;align-items:center}
+  .syllabus-left .label{margin-bottom:14px}
+  .syllabus-left .lead{margin-top:16px;max-width:340px}
+  .syllabus-list{border-top:1px solid var(--rule-strong)}
+  .syl-row{
+    display:grid;grid-template-columns:48px 1fr auto;gap:20px;align-items:baseline;
+    padding:clamp(16px,2.3vh,24px) 0;border-bottom:1px solid var(--rule);
+  }
+  .syl-row .n{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .syl-row h3{font-size:clamp(17px,1.5vw,20px);font-weight:600;margin-bottom:4px}
+  .syl-row p{font-size:14px;line-height:1.5;color:var(--ink-2)}
+  .syl-row .who{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+
+  /* ---------- 3 · Begriffe (Left Diagram / Right Taxonomy) ---------- */
+  .split-rail{display:grid;grid-template-columns:.46fr .54fr;gap:0;flex:1;min-height:0}
+  .rail-left{
+    padding-right:40px;border-right:1px solid var(--rule);
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .rail-right{padding-left:44px;display:flex;flex-direction:column;justify-content:center}
+  .tax-item{padding:16px 0;border-bottom:1px solid var(--rule)}
+  .tax-item:first-child{border-top:1px solid var(--rule)}
+  .tax-item h3{font-size:16.5px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  .tax-item h3 i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .tax-item p{font-size:14px;line-height:1.52;color:var(--ink-2);padding-left:18px}
+  .rule-vs-ml{
+    display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid var(--rule-strong);
+    font-size:13.5px;line-height:1.5;color:var(--ink-2);
+  }
+  .rule-vs-ml b{display:block;color:var(--ink);margin-bottom:3px}
+
+  /* ---------- 4 · 4 Phasen (2-Col Top Header + 4 Vertical Columns) ---------- */
+  .top-band{
+    display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;
+    padding-bottom:28px;border-bottom:1px solid var(--rule-strong);
+  }
+  .top-band .merksatz{
+    font-size:14px;line-height:1.55;color:var(--ink-2);padding-left:18px;border-left:2px solid var(--ink-3);
+  }
+  .top-band .merksatz b{color:var(--ink)}
+  .cols4{display:grid;grid-template-columns:repeat(4,1fr);flex:1;min-height:0}
+  .col4{
+    padding:28px 24px 16px;border-right:1px solid var(--rule);
+    display:flex;flex-direction:column;
+  }
+  .col4:first-child{padding-left:0}
+  .col4:last-child{border-right:0;padding-right:0}
+  .col4 .num{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--ink-3);margin-bottom:18px;font-variant-numeric:tabular-nums}
+  .col4 h3{font-size:17.5px;margin-bottom:10px}
+  .col4 p{font-size:14px;line-height:1.58;color:var(--ink-2)}
+  .col4 .phase-foot{margin-top:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+
+  /* ---------- 6 · Chancen & Risiken (Full-Height Comparative Table) ---------- */
+  .comp-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:20px;border-bottom:1px solid var(--rule-strong)}
+  .comp-cols{display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0}
+  .comp-col{padding:24px 36px 0 0;border-right:1px solid var(--rule)}
+  .comp-col:last-child{padding:24px 0 0 36px;border-right:0}
+  .comp-col h3{font-size:18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:baseline}
+  .comp-col h3 span{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-3);font-weight:400}
+  .comp-row{padding:14px 0;border-top:1px solid var(--rule)}
+  .comp-row b{display:block;font-size:15px;margin-bottom:3px}
+  .comp-row p{font-size:13.8px;line-height:1.5;color:var(--ink-2)}
+
+  /* ---------- 7 · Bias (Left Causal Chain / Right Empirical Cases) ---------- */
+  .bias-layout{display:grid;grid-template-columns:.45fr .55fr;gap:0;flex:1;min-height:0}
+  .bias-left{padding-right:40px;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center}
+  .bias-left .quote{margin-top:14px;padding-left:14px;border-left:2px solid var(--orange);font-size:15px;color:var(--ink-2);line-height:1.5}
+  .v-chain{margin-top:26px;border-top:1px solid var(--rule)}
+  .v-step{padding:13px 0;border-bottom:1px solid var(--rule)}
+  .v-step .k{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase}
+  .v-step b{display:block;font-size:15.5px;margin:3px 0}
+  .v-step p{font-size:13.5px;line-height:1.48;color:var(--ink-2)}
+  .bias-right{padding-left:44px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+  .case-study{padding-top:16px;border-top:1px solid var(--rule-strong)}
+  .case-study .k{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+  .case-study h4{font-size:18px;margin-bottom:8px}
+  .case-study p{font-size:14.2px;line-height:1.58;color:var(--ink-2)}
+
+  /* ---------- 8 · Überleitung (Centered Thesis) ---------- */
+  .thesis-center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;max-width:820px;margin:0 auto}
+  .thesis-center .label{margin-bottom:16px}
+  .thesis-center h2{font-size:clamp(30px,3.2vw,44px);line-height:1.15}
+  .thesis-pillars{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:28px;text-align:left;max-width:600px}
+  .thesis-pillars b{display:block;font-size:15px;margin-bottom:4px}
+  .thesis-pillars p{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+  .thesis-foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--rule);font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:700px}
+  .thesis-foot b{color:var(--ink)}
+
+  /* ---------- 9 · Risikoklassen (Left Pyramid / Right Regulatory Table) ---------- */
+  .risk-split{display:grid;grid-template-columns:.4fr .6fr;gap:44px;flex:1;align-items:center}
+  .risk-left .lead{margin:12px 0 24px}
+  .risk-table{border-top:1px solid var(--rule-strong)}
+  .r-row{
+    display:grid;grid-template-columns:12px 190px 1fr;gap:16px;align-items:baseline;
+    padding:18px 0;border-bottom:1px solid var(--rule);
+  }
+  .r-sw{width:10px;height:10px;border-radius:2px;align-self:center}
+  .r-row h4{font-size:15.5px}
+  .r-row small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;font-weight:400;margin-top:2px}
+  .r-row p{font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+  /* ---------- 10 · Pflichten (Left Rail / Right 5-Point Catalogue) ---------- */
+  .obl-layout{display:grid;grid-template-columns:.35fr .65fr;gap:48px;flex:1;align-items:stretch}
+  .obl-rail{display:flex;flex-direction:column;justify-content:space-between;padding-right:24px;border-right:1px solid var(--rule)}
+  .obl-rail .lead{margin-top:14px}
+  .obl-timeline{padding-top:16px;border-top:1px solid var(--rule-strong)}
+  .obl-timeline b{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink);margin-bottom:4px;letter-spacing:.08em}
+  .obl-timeline p{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+  .obl-list{display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--rule)}
+  .obl-item{
+    display:grid;grid-template-columns:36px 210px 1fr;gap:16px;align-items:baseline;
+    padding:16px 0;border-bottom:1px solid var(--rule);
+  }
+  .obl-item .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .obl-item h4{font-size:15px}
+  .obl-item p{font-size:13.8px;line-height:1.48;color:var(--ink-2)}
+
+  /* ---------- 11 · Fazit (3-Column Theses) ---------- */
+  .fazit-wrap{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .fazit-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:36px}
+  .fazit-col{padding-top:18px;border-top:1px solid var(--rule-strong)}
+  .fazit-col .n{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--ink-3);margin-bottom:14px;font-variant-numeric:tabular-nums}
+  .fazit-col h3{font-size:19px;line-height:1.28;margin-bottom:10px}
+  .fazit-col p{font-size:14.2px;line-height:1.58;color:var(--ink-2)}
+
+  /* ---------- 12 · Quellen & Diskussion ---------- */
+  .bib-layout{display:grid;grid-template-columns:.58fr .42fr;gap:56px;flex:1;align-items:center}
+  .bib-list{border-top:1px solid var(--rule-strong);margin-top:20px}
+  .bib-item{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--ink-2)}
+  .bib-item span{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .bib-item b{display:block;color:var(--ink);margin-bottom:2px}
+  .bib-right{text-align:right;padding-left:24px}
+  .bib-right h2{font-size:clamp(30px,3.2vw,44px);line-height:1.12}
+  .bib-right p{margin-top:14px;font-size:15px;color:var(--ink-2)}
+  .bib-right .sign{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);display:inline-block;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+
+  /* ---------- Minimal Academic Pagination ---------- */
+  #progress{position:fixed;left:0;top:0;height:2px;background:var(--ink);width:0;transition:width .25s ease;z-index:20}
+  #hud{
+    position:fixed;left:clamp(40px,5.5vw,88px);right:clamp(40px,5.5vw,88px);bottom:18px;
+    display:flex;justify-content:space-between;align-items:center;z-index:20;pointer-events:none;
+  }
+  .hud-left{display:flex;align-items:center;gap:10px;pointer-events:auto}
+  .hud-left button{
+    background:transparent;border:1px solid var(--rule-strong);color:var(--ink-2);
+    width:26px;height:26px;border-radius:4px;cursor:pointer;display:grid;place-items:center;font-size:13px;
+  }
+  .hud-left button:hover{color:var(--ink);border-color:var(--ink)}
+  #counter{font-family:var(--mono);font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:46px;text-align:center}
+  .hud-right{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+  /* Modellaufbau und Vorführung */
+  .cover-body{justify-content:center;gap:clamp(28px,7vh,80px)}
+  .cover-case{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(32px,6vw,104px);align-items:center}
+  .cover-case h1{max-width:14ch;font-size:clamp(42px,5.7vw,96px);line-height:1.02;text-wrap:balance}
+  .cover-case .sub{max-width:37ch}
+  .architecture-figure{border-block:1px solid var(--rule-strong);padding:clamp(16px,2.4vw,36px) 0}
+  .architecture-figure figcaption{font-size:clamp(18px,1.8vw,28px);font-weight:600;margin-bottom:16px}
+  .architecture-figure ol{list-style:none;padding-left:9px}
+  .architecture-figure li{position:relative;padding:0 0 16px 22px;border-left:1px solid var(--rule-strong)}
+  .architecture-figure li:last-child{padding-bottom:0;border-left-color:transparent}
+  .architecture-figure li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+  .architecture-figure b,.architecture-figure span{display:block}
+  .architecture-figure b{font-size:clamp(17px,1.6vw,26px)}
+  .architecture-figure span{color:var(--ink-2);font-size:clamp(15px,1.25vw,23px)}
+  .transformer-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,48px);list-style:none;margin:clamp(15px,3vh,36px) 0 4px}
+  .transformer-flow li{padding-top:14px;border-top:2px solid var(--teal)}
+  .transformer-flow b{font-size:clamp(19px,1.65vw,30px)}
+  .transformer-flow p{color:var(--ink-2);font-size:clamp(15px,1.35vw,23px);line-height:1.45;margin-top:8px}
+  @media(max-width:760px){.transformer-flow{grid-template-columns:1fr}}
+  .neuron-slide{--board-small:clamp(15px,1.25vw,22px)}
+  .spoken-fact{border-top:1px solid var(--rule-strong);padding-top:16px;margin-top:22px;max-width:38ch;color:var(--ink-2);font-size:var(--board-small);line-height:1.5}
+  .ledger{list-style:none;border-top:1px solid var(--rule-strong)}
+  .ledger li,.readout{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(12px,1.5vh,20px) 0}
+  .ledger li{border-bottom:1px solid var(--rule);font-size:clamp(17px,1.65vw,27px)}
+  .ledger small{display:block;color:var(--ink-2);font:400 var(--board-small)/1.5 var(--mono)}
+  .ledger strong,.readout strong{font:500 clamp(24px,2.7vw,46px)/1.1 var(--mono);font-variant-numeric:tabular-nums}
+  .ledger strong{color:var(--orange)}
+  .ledger .minus{color:var(--negative)}
+  .readout{border-block:1px solid var(--rule-strong);justify-content:flex-start;line-height:1.4;margin-top:10px;font-size:var(--board-small)}
+  .readout strong{color:var(--teal);flex-shrink:0}
+  .practice{width:min(100%,1120px);margin:auto}
+  .practice header{max-width:75ch}
+  .practice h2{margin:9px 0 14px}
+  .token-pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--rule-strong);margin-top:clamp(20px,4vh,48px)}
+  .token-pair>div{padding:clamp(17px,2.5vw,36px) 0}
+  .token-pair>div+div{padding-left:clamp(16px,3vw,42px);border-left:1px solid var(--rule)}
+  .token-pair h3{margin:8px 0;font:500 clamp(23px,3vw,48px)/1.15 var(--mono)}
+  .token-pair p,.practice-reason{font-size:clamp(15px,1.4vw,22px);line-height:1.5}
+  .token-pair b,.bib-item a{color:var(--teal)}
+  .answer-button{font:500 16px var(--sans);border:1px solid var(--teal);color:var(--ink);background:#10231f;cursor:pointer;border-radius:4px;padding:10px 15px;margin-top:18px}
+  .practice-reason{margin-top:12px;color:var(--ink-2);max-width:83ch}
+  .clip-dialog{width:min(980px,calc(100% - 32px))}
+  .clip-player{height:min(64vh,640px)}
+  .clip-copy{font-size:clamp(17px,1.75vw,27px)}
+  .bib-item a{text-decoration-thickness:1px;text-underline-offset:3px}
+  .board-copy .lead,.practice header .lead{max-width:48ch}
+  .board-copy h2{font-size:clamp(30px,3.5vw,64px)}
+  #hud button{min-width:36px;min-height:32px}
+  .hud-right{font-size:clamp(11px,.9vw,15px)}
+  @media(min-width:761px){
+    .slide :is(.tax-item,.syl-row,.col4,.comp-row,.v-step,.case-study,.thesis-pillars,.r-row,.obl-item,.fazit-col) p,
+    .slide :is(.merksatz,.thesis-foot,.bib-item,.rule-vs-ml,.quote,.obl-timeline p){font-size:clamp(15px,1.29vw,24px);line-height:1.43}
+    .slide :is(.col4 h3,.comp-row b,.v-step b,.case-study h4,.r-row h4,.obl-item h4,.fazit-col h3,.tax-item h3,.syl-row h3){font-size:clamp(18px,1.55vw,28px)}
+    .slide h2.title{font-size:clamp(31px,3.15vw,58px)}
+    .slide p.lead{font-size:clamp(17px,1.52vw,28px)}
+    .r-row{grid-template-columns:12px minmax(150px,.8fr) minmax(0,1.2fr)}
+    .obl-item{grid-template-columns:30px minmax(130px,.75fr) minmax(0,1.25fr)}
+    .bib-item{padding:clamp(7px,1.4vh,14px) 0}
+  }
+  @media screen and (max-width:760px){
+    .slide{bottom:62px;padding:22px 20px;overflow:auto}
+    #s1{padding:0}
+    .cover-top{padding:14px 20px;gap:12px;font-size:10px}
+    .cover-body{padding:20px;gap:22px}
+    .cover-case,.syllabus,.split-rail,.top-band,.comp-cols,.bias-layout,.risk-split,.obl-layout,.bib-layout,.fazit-cols{grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-height:auto}
+    .cover-shell{height:auto}
+    .cover-meta{gap:20px}
+    .cols4{grid-template-columns:repeat(2,minmax(0,1fr));min-height:auto}
+    .cols4 .col4,.comp-cols .comp-col,.rail-left,.rail-right,.bias-left,.bias-right,.obl-rail,.bib-right{padding:0;border:0}
+    .cols4{gap:16px;margin-top:18px}
+    .comp-head,.top-band{display:block}
+    .comp-head .lead{text-align:left!important;margin-top:8px}
+    .syl-row{grid-template-columns:26px minmax(0,1fr);gap:4px 8px}
+    .syl-row .who{grid-column:2}
+    .obl-item{grid-template-columns:24px minmax(0,1fr);gap:4px 10px}
+    .obl-item p{grid-column:2}
+    .r-row{grid-template-columns:12px minmax(0,1fr);gap:4px 12px}
+    .r-row p{grid-column:2}
+    .thesis-center svg,.risk-left svg{max-width:100%}
+    .thesis-pillars{gap:15px}
+    .bib-right{text-align:left}
+    .token-pair{grid-template-columns:1fr}
+    .token-pair>div+div{border:0;border-top:1px solid var(--rule);padding-left:0}
+    .token-pair>div{padding:12px 0}
+    .cover-case h1{font-size:clamp(39px,8vw,52px)}
+    .clip-player{height:min(45vh,420px)}
+    #hud{left:20px;right:20px}
+  }
+
+  .sets{width:min(100%,520px);margin:auto 0;font-weight:600;font-size:clamp(18px,1.8vw,32px)}
+  .sets div{border:1px solid;padding:clamp(12px,1.8vw,27px);line-height:1.15}
+  .sets div div{margin-top:clamp(10px,1.6vh,22px)}
+  .set-ai{color:var(--blue);background:#101820}
+  .set-ml{color:var(--orange);background:#211c19}
+  .set-neuron{color:var(--teal);background:#102320}
+  .hud-right{display:flex;align-items:center;gap:14px;pointer-events:auto}
+  #fullscreen{font:inherit;color:var(--ink-2);background:var(--bg);border:1px solid var(--rule-strong);padding:4px 8px;border-radius:4px;cursor:pointer}
+  #fullscreen:hover{color:var(--ink)}
+  @media screen and (min-width:761px) and (max-height:680px){
+    #s7 .bias-left{padding-right:22px}
+    #s7 .v-chain{margin-top:12px}
+    #s7 .v-step{padding:7px 0}
+    #s7 .bias-right{padding-left:22px;gap:15px}
+    #s7 h2{font-size:clamp(27px,2.7vw,34px)}
+  }
+  @media screen and (min-width:761px){
+    #s4{justify-content:center}
+    #s4 .cols4{flex:0 0 auto}
+    #s4 .col4{padding-top:clamp(18px,3.8vh,44px)}
+    #s4 .col4 .num{color:var(--teal);font-size:clamp(24px,2.2vw,40px)}
+  }
+  @media screen and (max-width:760px){.sets{margin:16px 0 0}}
+  /* Risiken und EU AI Act */
+  .case-slide{justify-content:center}
+  .case-sheet{width:min(100%,1230px);margin:auto}
+  .case-sheet header{margin-bottom:clamp(16px,3.8vh,38px)}
+  .case-sheet h2{margin-top:9px;max-width:31ch}
+  .case-lead{font-size:clamp(17px,1.55vw,26px);color:var(--ink-2);line-height:1.42;max-width:76ch;margin-top:12px}
+  .case-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,70px)}
+  .case-pair>div{border-top:2px solid var(--teal);padding-top:clamp(12px,2vh,22px)}
+  .case-kicker,.case-source{font:500 clamp(12px,1vw,17px)/1.45 var(--mono);color:var(--ink-2)}
+  .case-pair h3{margin:8px 0;font-size:clamp(21px,2.1vw,34px);line-height:1.16}
+  .case-pair p,.case-rows dd,.case-table{color:var(--ink-2);font-size:clamp(16px,1.42vw,24px);line-height:1.42}
+  .case-rows>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr);gap:20px;padding:clamp(10px,1.8vh,20px) 0;border-top:1px solid var(--rule-strong)}
+  .case-rows dt{font-size:clamp(18px,1.7vw,28px);font-weight:600}
+  .case-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .case-table caption{text-align:left;padding-bottom:12px}
+  .case-table th,.case-table td{text-align:right;border-top:1px solid var(--rule-strong);padding:clamp(8px,1.55vh,17px) 10px}
+  .case-table th{color:var(--ink);font-weight:600}
+  .case-table th:first-child,.risk-overview :is(th,td){text-align:left}
+  .case-table:not(.risk-overview) tbody tr:last-child{background:#11211f}
+  .risk-overview tr>*:first-child{width:23%}
+  .risk-overview tr>*:nth-child(2){width:39%}
+  .risk-overview tbody th{border-left:3px solid var(--red)}
+  .risk-overview tbody tr:nth-child(2) th{border-left-color:var(--orange)}
+  .risk-overview tbody tr:nth-child(3) th{border-left-color:var(--gold)}
+  .risk-overview tbody tr:nth-child(4) th{border-left-color:var(--teal)}
+  .case-source{margin-top:clamp(10px,2.5vh,24px)}
+  .case-source a{color:var(--ink-2);text-underline-offset:3px}
+  @media(max-width:760px){
+    .case-slide{justify-content:flex-start}
+    .case-sheet{margin:auto 0}
+    .case-pair,.case-rows>div{grid-template-columns:minmax(0,1fr);gap:8px}
+    .case-pair{gap:16px}
+    .case-table{font-size:14px;overflow-wrap:anywhere}
+    .case-table td,.case-table th{padding:7px 4px}
+  }
+
+  @media (prefers-reduced-motion:reduce){.slide,#progress{transition:none!important}}
+  @media print{#progress,#hud{display:none}#deck{position:static}.slide{position:relative;height:100vh;opacity:1!important;visibility:visible!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<main id="deck">
+
+  <!-- 1 · Titel -->
+  <section class="slide active" id="s1" aria-label="Titelfolie">
+    <div class="cover-shell">
+      <div class="cover-top"><span>Künstliche Intelligenz · Grundlagen und Regulierung</span><span>09.12.2026</span></div>
+      <div class="cover-body">
+        <div class="cover-case">
+          <div><h1>Wie funktioniert künstliche Intelligenz?</h1>
+          <p class="sub">Vom einzelnen Neuron zum Sprachmodell: Wie ein Netz aufgebaut ist, wie es lernt und wie daraus eine Antwort entsteht.</p></div>
+          <figure class="architecture-figure" aria-label="Aufbau eines neuronalen Netzes">
+            <figcaption>Der Weg eines Signals</figcaption>
+            <ol><li><b>Eingabe</b><span>Daten werden zu Zahlen.</span></li>
+            <li><b>Zwischenschichten</b><span>Verbundene Neuronen verarbeiten die Zahlen.</span></li>
+            <li><b>Ausgabe</b><span>Aus den letzten Werten entsteht eine Vorhersage.</span></li></ol>
+          </figure>
+        </div>
+        <div class="cover-meta"><div><span>Vortragende</span><b>Lukas &amp; Furkan</b></div><div><span>Thema</span><b>Machine Learning und EU AI Act</b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Agenda -->
+  <section class="slide" id="s2" aria-label="Agenda">
+    <div class="syllabus">
+      <div class="syllabus-left">
+        <div class="label">Gliederung</div>
+        <h2 class="title">Wie wird aus einer Eingabe eine Ausgabe?</h2>
+        <p class="lead">Wir schauen in ein neuronales Netz hinein, verfolgen ein Signal durch seine Schichten und sehen am Sprachmodell, was diese Schichten gemeinsam leisten.</p>
+      </div>
+      <div class="syllabus-list">
+        <div class="syl-row">
+          <div class="n">01</div>
+          <div><h3>Begriffe &amp; Grundlagen</h3><p>Was ist ein Neuron und wie hängen die Schichten zusammen?</p></div>
+          <div class="who">Teil A · Lukas</div>
+        </div>
+        <div class="syl-row">
+          <div class="n">02</div>
+          <div><h3>Training &amp; Einsatz</h3><p>Wie lernt ein Modell seine Gewichte und erzeugt später Text?</p></div>
+          <div class="who">Teil A · Lukas</div>
+        </div>
+        <div class="syl-row">
+          <div class="n">03</div>
+          <div><h3>Chancen, Risiken &amp; Bias</h3><p>Wen trifft es, wenn ein Modell sich irrt?</p></div>
+          <div class="who">Teil B · Furkan</div>
+        </div>
+        <div class="syl-row">
+          <div class="n">04</div>
+          <div><h3>EU AI Act</h3><p>Welche Regeln gelten für welchen Einsatz?</p></div>
+          <div class="who">Teil B · Furkan</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Abgrenzung -->
+  <section class="slide" id="s3" aria-label="Abgrenzung">
+    <div class="split-rail">
+      <div class="rail-left">
+        <div>
+          <div class="label" style="margin-bottom:10px">Teil A · Begriffe · Lukas</div>
+          <h2 class="title">KI, Machine Learning und neuronale Netze</h2>
+        </div>
+        <figure class="sets" aria-label="Neuronale Netze sind eine Methode des maschinellen Lernens. Maschinelles Lernen ist ein Teilgebiet der KI.">
+          <div class="set-ai">Künstliche Intelligenz
+            <div class="set-ml">Maschinelles Lernen
+              <div class="set-neuron">Neuronale Netze</div>
+            </div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="rail-right">
+        <div class="tax-item">
+          <h3><i style="background:var(--blue)"></i>Künstliche Intelligenz (KI)</h3>
+          <p>Der Oberbegriff für Systeme, die Aufgaben lösen, für die normalerweise menschliches Denken erforderlich ist.</p>
+        </div>
+        <div class="tax-item">
+          <h3><i style="background:var(--orange)"></i>Machine Learning (ML)</h3>
+          <p>Beim maschinellen Lernen werden Modellparameter anhand von Beispielen angepasst.</p>
+        </div>
+        <div class="tax-item">
+          <h3><i style="background:var(--teal)"></i>Neuronale Netze</h3>
+          <p>Ein Modell aus verbundenen Recheneinheiten. Jede dieser Einheiten heißt Neuron. Tiefe Netze haben mehrere Zwischenschichten.</p>
+        </div>
+        <div class="rule-vs-ml">
+          <div><b>Regelbasierte KI</b>Ein Programm kann mit vorgegebenen Regeln mögliche Schachzüge prüfen.</div>
+          <div><b>Lernendes Modell</b>Ein Sprachmodell lernt aus Texten, welche Fortsetzungen in einem Kontext plausibel sind.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Neuron Schritt 1: Gewichtung -->
+  <section class="slide neuron-slide" aria-labelledby="gewichtung-titel">
+    <div class="board-split">
+      <div class="board-copy">
+        <ol class="board-sequence" role="list" aria-label="Rechenweg">
+          <li aria-current="step">1 Gewichten</li><li>2 Addieren</li><li>3 Aktivieren</li><li>4 Vernetzen</li>
+        </ol>
+        <h2 id="gewichtung-titel">Ein Neuron gewichtet seine Eingaben</h2>
+        <p class="lead">Ein neuronales Netz rechnet mit Zahlen. Ein Eingangswert kann zum Beispiel die Helligkeit eines Bildpunkts beschreiben.</p>
+        <dl class="board-points">
+          <div><dt>Die Eingabe beträgt 0,8.</dt><dd>Auf unserer Helligkeitsskala bedeutet 0 schwarz und 1 weiß.</dd></div>
+          <div><dt>Das Gewicht beträgt 0,5.</dt><dd>Auf dieser Verbindung trägt der Bildpunkt die Hälfte seines Werts bei. Das Gewicht wird beim Training gelernt.</dd></div>
+        </dl>
+      </div>
+      <div class="board-fig">
+        <figure class="board-figure">
+          <svg viewBox="0 0 560 220" role="img" aria-labelledby="gewichtung-diagramm">
+            <title id="gewichtung-diagramm">Die Eingabe 0,8 wird mit dem Gewicht 0,5 multipliziert. Der Beitrag zur Summe beträgt plus 0,40.</title>
+            <path d="M142 97H197 M363 97H418" stroke="var(--ink-2)" stroke-width="2"/>
+            <path d="M191 93l6 4-6 4 M412 93l6 4-6 4" fill="none" stroke="var(--ink-2)" stroke-width="2"/>
+            <circle cx="92" cy="97" r="49" fill="#101A2B" stroke="var(--blue)" stroke-width="2"/>
+            <rect x="205" y="61" width="150" height="72" rx="6" fill="#211812" stroke="var(--orange)" stroke-width="2"/>
+            <circle cx="468" cy="97" r="49" fill="#0F1F1C" stroke="var(--teal)" stroke-width="2"/>
+            <g text-anchor="middle" font-size="21">
+              <text class="value" x="92" y="105" font-size="27">0,8</text>
+              <text class="value" x="280" y="105" font-size="27">× 0,5</text>
+              <text class="value" x="468" y="105" font-size="27">+0,40</text>
+              <text x="92" y="181">Eingabe</text>
+              <text x="280" y="181">Gewicht</text>
+              <text x="468" y="181">Beitrag</text>
+            </g>
+          </svg>
+          <figcaption class="readout"><strong>+0,40</strong><span>Das ist der Beitrag einer einzigen Verbindung.</span></figcaption>
+        </figure>
+        <button class="board-video" type="button" aria-haspopup="dialog" data-clip="gewichtung" data-cue="Achte auf den blauen Punkt: Der Eingangswert 0,8 läuft über die Verbindung mit Gewicht 0,5. Am Ende steht der Beitrag 0,4.">▶ Video <span>V · 4 s</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Neuron Schritt 2: Gewichtete Summe -->
+  <section class="slide neuron-slide" aria-labelledby="summe-titel">
+    <div class="board-split">
+      <div class="board-copy">
+        <ol class="board-sequence" role="list" aria-label="Rechenweg">
+          <li>1 Gewichten</li><li aria-current="step">2 Addieren</li><li>3 Aktivieren</li><li>4 Vernetzen</li>
+        </ol>
+        <h2 id="summe-titel">Ein Neuron führt mehrere Eingaben zusammen</h2>
+        <p class="lead">Nehmen wir zwei benachbarte Bildpunkte. Der linke ist hell, der rechte dunkel. Die beiden Verbindungen haben unterschiedliche Gewichte.</p>
+        <p class="spoken-fact">Ein positives Gewicht erhöht hier die Summe, ein negatives senkt sie. So kann das Neuron auf einen Helligkeitsunterschied reagieren.</p>
+      </div>
+      <div class="board-fig">
+        <figure class="board-figure">
+          <ul class="ledger" aria-label="Gewichtete Beiträge zur Summe">
+            <li><div><b>Linker Bildpunkt</b><small>0,8 × 0,5</small></div><strong>+0,40</strong></li>
+            <li><div><b>Rechter Bildpunkt</b><small>0,2 × (−0,5)</small></div><strong class="minus">−0,10</strong></li>
+          </ul>
+          <figcaption class="readout"><strong>0,30</strong><span>Gewichtete Summe aus beiden Beiträgen</span></figcaption>
+        </figure>
+        <button class="board-video" type="button" aria-haspopup="dialog" data-clip="summe" data-cue="Mehrere Verbindungen laufen im grünen Kreis zusammen. Das Zeichen Σ steht für die Summe. Die Animation verwendet eigene Beispielzahlen.">▶ Video <span>V · 4 s</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Neuron Schritt 3: Bias & Aktivierung -->
+  <section class="slide neuron-slide" aria-labelledby="aktivierung-titel">
+    <div class="board-split">
+      <div class="board-copy">
+        <ol class="board-sequence" role="list" aria-label="Rechenweg">
+          <li>1 Gewichten</li><li>2 Addieren</li><li aria-current="step">3 Aktivieren</li><li>4 Vernetzen</li>
+        </ol>
+        <h2 id="aktivierung-titel">Die Aktivierung bestimmt das Ausgangssignal</h2>
+        <p class="lead">Zuerst verschiebt ein gelernter Zusatzwert die Summe. Dann wendet das Neuron eine Rechenregel an, die Aktivierungsfunktion.</p>
+        <dl class="board-points">
+          <div><dt>1 · Startwert addieren</dt><dd>Dieser Wert heißt Bias. In unserem Beispiel ergibt 0,30 + 0,20 den Wert <b>0,50</b>.</dd></div>
+          <div><dt>2 · Auf eine Skala bringen</dt><dd>Die Sigmoid-Funktion aus dem Video bildet 0,50 auf rund <b>0,62</b> ab. Diesen Wert gibt das Neuron weiter.</dd></div>
+        </dl>
+      </div>
+      <div class="board-fig">
+        <figure class="board-figure">
+          <svg viewBox="0 0 540 238" role="img" aria-label="Die Sigmoid-Kurve übersetzt 0,50 in eine Aktivierung von rund 0,62.">
+            <path d="M65 30V190H500" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+            <text x="50" y="48" text-anchor="end" font-size="16">1</text>
+            <text x="50" y="192" text-anchor="end" font-size="16">0</text>
+            <text x="80" y="45" font-size="17">Ausgangssignal</text>
+            <path d="M65.0 187.3 L70.3 187.0 L75.6 186.7 L80.9 186.4 L86.2 186.0 L91.5 185.6 L96.8 185.1 L102.1 184.6 L107.4 184.1 L112.7 183.5 L118.0 182.8 L123.3 182.1 L128.6 181.3 L133.9 180.5 L139.2 179.6 L144.5 178.5 L149.8 177.4 L155.1 176.2 L160.4 174.9 L165.7 173.5 L171.0 172.0 L176.3 170.4 L181.6 168.6 L186.9 166.7 L192.2 164.6 L197.5 162.5 L202.8 160.1 L208.1 157.7 L213.4 155.0 L218.7 152.3 L224.0 149.4 L229.3 146.4 L234.6 143.2 L239.9 139.9 L245.2 136.5 L250.5 133.0 L255.8 129.4 L261.1 125.7 L266.4 122.0 L271.7 118.3 L277.0 114.5 L282.3 110.7 L287.6 107.0 L292.9 103.3 L298.2 99.6 L303.5 96.0 L308.8 92.5 L314.1 89.1 L319.4 85.8 L324.7 82.6 L330.0 79.6 L335.3 76.7 L340.6 74.0 L345.9 71.3 L351.2 68.9 L356.5 66.5 L361.8 64.4 L367.1 62.3 L372.4 60.4 L377.7 58.6 L383.0 57.0 L388.3 55.5 L393.6 54.1 L398.9 52.8 L404.2 51.6 L409.5 50.5 L414.8 49.4 L420.1 48.5 L425.4 47.7 L430.7 46.9 L436.0 46.2 L441.3 45.5 L446.6 44.9 L451.9 44.4 L457.2 43.9 L462.5 43.4 L467.8 43.0 L473.1 42.6 L478.4 42.3 L483.7 42.0 L489.0 41.7" fill="none" stroke="var(--teal)" stroke-width="3"/>
+            <path d="M65 96.0H303.5V190" fill="none" stroke="var(--ink-2)" stroke-dasharray="4 5"/>
+            <circle cx="303.5" cy="96.0" r="6" fill="var(--teal)"/>
+            <text x="56" y="101.0" text-anchor="end" class="value" font-size="17">0,62</text>
+            <text x="303.5" y="214" text-anchor="middle" class="value" font-size="17">0,50</text>
+            <text x="500" y="214" text-anchor="end" font-size="16">Summe mit Bias</text>
+          </svg>
+          <figcaption class="readout"><strong>0,62</strong><span>Dieses Signal wird zur Eingabe für die nächste Schicht.</span></figcaption>
+        </figure>
+        <button class="board-video" type="button" aria-haspopup="dialog" data-clip="aktivierung" data-cue="Unten am Summenkreis kommt der Bias b hinzu. Rechts zeigt die S-Kurve, dass danach noch eine Rechenregel angewendet wird.">▶ Video <span>V · 3 s</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Neuron Schritt 4: Mehrschichtiges Netz & Sprachmodelle -->
+  <section class="slide neuron-slide" aria-labelledby="schichten-titel">
+    <div class="board-split">
+      <div class="board-copy">
+        <ol class="board-sequence" role="list" aria-label="Rechenweg">
+          <li>1 Gewichten</li><li>2 Addieren</li><li>3 Aktivieren</li><li aria-current="step">4 Vernetzen</li>
+        </ol>
+        <h2 id="schichten-titel">Verbundene Schichten bilden ein Netz</h2>
+        <p class="lead">Die Ausgaben einer Schicht sind die Eingaben der nächsten. Jede Verbindung hat ihr eigenes Gewicht.</p>
+        <p class="spoken-fact">In einem Bildnetz können frühe Schichten auf Kanten reagieren. Spätere Schichten kombinieren solche Signale zu Formen und Objektmerkmalen.</p>
+      </div>
+      <div class="board-fig">
+        <figure class="board-figure">
+          <svg viewBox="0 0 560 265" role="img" aria-labelledby="schichten-diagramm">
+            <title id="schichten-diagramm">Drei Eingaben führen zu zwei Zwischenschichten und einer Ausgabe. Ein markierter Pfad zeigt, wie die Werte zweier Eingänge ein gemeinsames Neuron und weitere Schichten erreichen.</title>
+            <g text-anchor="middle" font-size="20">
+              <text x="76" y="37">Eingabe</text>
+              <text x="295" y="37">Zwischenschichten</text>
+              <text x="496" y="37">Ausgabe</text>
+            </g>
+            <g stroke="var(--rule-strong)" stroke-width="1.5">
+              <path d="M127 106L225 226M127 166L225 226M127 226L225 112M127 226H225 M225 112L365 226M225 226L365 112M225 226H365M365 226L496 170"/>
+            </g>
+            <path d="M127 106L225 112M127 166L225 112M225 112H365M365 112L496 170" fill="none" stroke="var(--teal)" stroke-width="2.8"/>
+            <g fill="#101A2B" stroke="var(--blue)" stroke-width="2">
+              <circle cx="127" cy="106" r="11"/><circle cx="127" cy="166" r="11"/><circle cx="127" cy="226" r="11"/>
+            </g>
+            <g fill="#0F1F1C" stroke="var(--ink-2)" stroke-width="1.8">
+              <circle cx="225" cy="226" r="16"/><circle cx="365" cy="226" r="16"/>
+            </g>
+            <g fill="#0F1F1C" stroke="var(--teal)" stroke-width="2.6">
+              <circle cx="225" cy="112" r="17"/><circle cx="365" cy="112" r="17"/><circle cx="496" cy="170" r="24"/>
+            </g>
+            <g text-anchor="end" font-size="18">
+              <text x="108" y="112">Eingang 1</text>
+              <text x="108" y="172">Eingang 2</text>
+              <text x="108" y="222">Eingang 3</text>
+              
+            </g>
+            <text x="496" y="222" text-anchor="middle" font-size="19">Ergebnis</text>
+            
+          </svg>
+          <figcaption>Die helle Linie zeigt einen Rechenweg. Viele solcher Wege tragen gemeinsam zum Ergebnis bei.</figcaption>
+        </figure>
+        <button class="board-video" type="button" aria-haspopup="dialog" data-clip="schichten" data-cue="Achte darauf, wie aus einem grünen Knoten mehrere Reihen werden. Die Punkte einer Schicht liefern die Eingaben für die nächste.">▶ Video <span>V · 6 s</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="transformer" aria-labelledby="transformer-title">
+    <div class="practice">
+      <header><div class="label">Teil A · Aufbau eines Sprachmodells · Lukas</div>
+        <h2 class="title" id="transformer-title">Wie verarbeitet ein Transformer einen Satz?</h2>
+        <p class="lead">„Ich sitze auf der Bank.“ Das Wort „sitze“ hilft dabei, „Bank“ als Sitzmöbel zu deuten. So kann der Kontext die Bedeutung prägen.</p>
+      </header>
+      <ol class="transformer-flow">
+        <li><b>Text einlesen</b><p>Ein Tokenizer zerlegt den Satz in Textbausteine. Jedes Token erhält eine Liste von Zahlen. Das Modell berücksichtigt auch seine Position.</p></li>
+        <li><b>Kontext verknüpfen</b><p>In jedem Transformer-Block gewichtet Attention die Beiträge anderer verfügbarer Tokens. Ein kleines neuronales Netz verarbeitet die neuen Werte weiter.</p></li>
+        <li><b>Ausgabe berechnen</b><p>Nach mehreren Blöcken berechnet das Modell, wie wahrscheinlich die möglichen nächsten Tokens sind.</p></li>
+      </ol>
+      <button type="button" class="board-video" aria-haspopup="dialog" data-clip="attention" data-clip-title="Attention im Transformer" data-cue="Im Raster zeigt jede Zeile, wie stark eine Position andere Positionen berücksichtigt. Helle Felder stehen für höhere Gewichte. Danach zeigt der Clip den Aufbau eines Blocks.">▶ Video <span>V · 9 s</span></button>
+    </div>
+  </section>
+
+  <!-- 8 · Training -->
+  <section class="slide" id="s4" aria-label="Vier Phasen des ML">
+    <div class="top-band">
+      <div>
+        <div class="label" style="margin-bottom:10px">Teil A · Ablauf · Lukas</div>
+        <h2 class="title">Wie lernt das Netz seine Gewichte?</h2>
+      </div>
+      <div class="merksatz">Beim Vortraining eines Sprachmodells liefert der Text das Lernziel: Hinter jedem Textanfang steht bereits der nächste Baustein.</div>
+    </div>
+
+    <div class="cols4">
+      <div class="col4">
+        <div class="num">01</div>
+        <h3>Daten sammeln &amp; bereinigen</h3>
+        <p>Texte in Tokens aufteilen. Einen Teil der Texte für die spätere Prüfung zurücklegen.</p>
+      </div>
+      <div class="col4">
+        <div class="num">02</div>
+        <h3>Training</h3>
+        <p>Das Netz bewertet mögliche nächste Tokens. Aus der Abweichung vom tatsächlichen Token berechnet das Training kleine Änderungen der Gewichte.</p>
+      </div>
+      <div class="col4">
+        <div class="num">03</div>
+        <h3>Evaluation (Test)</h3>
+        <p>An neuen Texten prüfen, wie gut das Modell die tatsächlich folgenden Tokens vorhersagt.</p>
+      </div>
+      <div class="col4">
+        <div class="num">04</div>
+        <h3>Einsatz (Inferenz)</h3>
+        <p>Bei einer neuen Eingabe nutzt das Modell seine trainierten Gewichte, um Textbaustein für Textbaustein weiterzuschreiben.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s5" aria-labelledby="token-title">
+    <div class="practice">
+      <header><div class="label">Teil A · Text erzeugen · Lukas</div>
+        <h2 id="token-title" class="title">Wie entsteht eine ganze Antwort?</h2>
+        <p class="lead">Welche Fortsetzung fällt euch ein? Ein Sprachmodell berechnet die Möglichkeiten für den nächsten Textbaustein.</p>
+      </header>
+      <div class="token-pair">
+        <div><span class="label">Bisheriger Text</span><h3>Die Katze sitzt auf der …</h3></div>
+        <div><span class="label">Mögliche Fortsetzung</span><p id="practice-result" aria-live="polite">Was könnte folgen?</p></div>
+      </div>
+      <button type="button" class="answer-button" aria-expanded="false" aria-controls="practice-result practice-reason">Eine Fortsetzung zeigen</button>
+      <button type="button" class="board-video" aria-haspopup="dialog" data-clip="token" data-clip-title="Vorhersage des nächsten Tokens" data-cue="Im Video stehen mehrere mögliche Fortsetzungen des englischen Satzes zur Auswahl. Die Balken zeigen, wie das Modell diese Möglichkeiten bewertet.">▶ Video <span>V · 3 s</span></button>
+      <p id="practice-reason" class="practice-reason" hidden>Das Modell wählt anhand der berechneten Wahrscheinlichkeiten ein Token aus und hängt es an. Mit dem längeren Text berechnet es das nächste Token. Auch ein einzelnes Wort kann aus mehreren Tokens bestehen.</p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="s6" aria-labelledby="s6-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · Risiken · Furkan</div>
+        <h2 class="title" id="s6-title">Drei Fragen helfen, KI-Ergebnisse zu prüfen</h2><p class="case-lead">Das Modell hat eine plausible Antwort erzeugt. Ob wir sie verwenden können, hängt von der Aufgabe und ihren Folgen ab.</p>
+      </header>
+      <dl class="case-rows">
+        <div><dt>Stimmt die Ausgabe?</dt><dd>Ein Sprachmodell kann einen Text schnell zusammenfassen und dabei eine Bedingung übersehen.</dd></div>
+        <div><dt>Wen treffen die Fehler?</dt><dd>Eine gute Gesamtquote kann verdecken, dass eine Gruppe häufiger aussortiert wird.</dd></div>
+        <div><dt>Welche Daten fließen ein?</dt><dd>Eine einfache Frage an einen Assistenten kann private Angaben an einen Dienst übertragen.</dd></div>
+      </dl>
+      
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="risiko-inhalt" aria-labelledby="risiko-inhalt-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · Risiken · Zuverlässigkeit · Furkan</div>
+        <h2 class="title" id="risiko-inhalt-title">Welche Zusage hat das Modell erfunden?</h2><p class="case-lead">Lest beide Texte. Welche Aussage würdet ihr vor dem Weiterleiten im Original prüfen?</p>
+      </header>
+      <div class="case-pair">
+        <div><span class="case-kicker">Auszug aus einem fiktiven Protokoll</span><h3>„Wir prüfen den 14. Mai.“</h3><p>„Der Raum ist angefragt. Die Bestätigung steht noch aus.“</p></div>
+        <div><span class="case-kicker">Generierte Zusammenfassung</span><h3>„Der Termin am 14. Mai steht.“</h3><p>„Der Raum ist bereits gebucht.“</p></div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="risiko-gruppen" aria-labelledby="risiko-gruppen-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · Risiken · Fairness · Furkan</div>
+        <h2 class="title" id="risiko-gruppen-title">86 von 100 klingt gut. Für wen?</h2><p class="case-lead">Bei allen Bewerbungen wurde die Eignung unabhängig festgestellt. Wie oft erkennt die Vorauswahl geeignete Menschen in jeder Gruppe?</p>
+      </header>
+      
+      <table class="case-table"><caption>Rechenbeispiel mit 100 gleich geeigneten Bewerbungen</caption>
+        <thead><tr><th scope="col">Gruppe</th><th scope="col">Geeignet</th><th scope="col">Eingeladen</th><th scope="col">Einladungsquote</th></tr></thead>
+        <tbody><tr><th scope="row">A</th><td>90</td><td>81</td><td>90 %</td></tr>
+          <tr><th scope="row">B</th><td>10</td><td>5</td><td>50 %</td></tr>
+          <tr><th scope="row">Gesamt</th><td>100</td><td>86</td><td>86 %</td></tr></tbody>
+      </table>
+      <p class="case-source">Fiktive Zahlen zur Veranschaulichung.</p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="s7" aria-labelledby="s7-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · Risiken · Fallstudien · Furkan</div>
+        <h2 class="title" id="s7-title">Wo wurden solche Unterschiede beobachtet?</h2>
+      </header>
+      <div class="case-pair">
+        <div><span class="case-kicker">Reuters · 2018</span><h3>Auswahl von Bewerbungen</h3><p>Amazons Prototyp lernte aus früheren Bewerbungen. Er wertete unter anderem Lebensläufe mit Hinweisen auf Frauenvereine ab.</p></div>
+        <div><span class="case-kicker">NIST · 2019</span><h3>Vergleich von Gesichtern</h3><p>Bei vielen der 189 untersuchten Algorithmen unterschieden sich die Fehlerraten zwischen Bevölkerungsgruppen. Die Unterschiede hingen auch von der Aufgabe ab.</p></div>
+      </div>
+      <p class="case-source"><a href="https://jlucasmckay.bmi.emory.edu/global/bmi510/Reference/hiring-bias.pdf" target="_blank" rel="noopener">Reuters · Recherche zum Prototyp</a> · <a href="https://doi.org/10.6028/NIST.IR.8280" target="_blank" rel="noopener">NIST · Demographic Effects</a></p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="risiko-daten" aria-labelledby="risiko-daten-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · Risiken · Datenschutz · Furkan</div>
+        <h2 class="title" id="risiko-daten-title">Welche Angaben braucht die KI für diese Aufgabe?</h2><p class="case-lead">Schon bei der Eingabe entscheidet sich, welche persönlichen Informationen ein Dienst erhält.</p>
+      </header>
+      <div class="case-pair">
+        <div><span class="case-kicker">Aufgabe</span><h3>Eine Einladung formulieren</h3><p>Ein Team braucht einen freundlichen Entwurf für ein Vorstellungsgespräch.</p></div>
+        <div><span class="case-kicker">Passende Eingabe</span><h3>„Formuliere eine Einladung für [Name] am [Datum].“</h3><p>Lebenslauf, private Anschrift und Gesundheitsangaben werden für diesen Textentwurf nicht gebraucht.</p></div>
+      </div>
+      <p class="case-source">Grundsatz der Datenminimierung · <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener">Art. 5 Abs. 1 Buchst. c DSGVO</a></p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="s8" aria-labelledby="s8-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · EU AI Act · Grundidee · Furkan</div>
+        <h2 class="title" id="s8-title">Der Einsatzzweck bestimmt, welche Regeln greifen</h2><p class="case-lead">Der EU AI Act ist die europäische KI-Verordnung. Sie soll unter anderem Sicherheit und Grundrechte schützen.</p>
+      </header>
+      <dl class="case-rows">
+        <div><dt>Welche Aufgabe hat das System?</dt><dd>Beantwortet es Fragen oder bewertet es Menschen?</dd></div>
+        <div><dt>Wen betrifft sein Ergebnis?</dt><dd>Kann es den Zugang zu Arbeit, Bildung oder einer Leistung beeinflussen?</dd></div>
+        <div><dt>Welche Vorgabe passt dazu?</dt><dd>Der AI Act verbietet bestimmte Praktiken und stellt je nach Anwendung Anforderungen. Dazu können Transparenz und menschliche Aufsicht gehören.</dd></div>
+      </dl>
+      <p class="case-source"><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">Europäische Kommission · Überblick und Fristen</a></p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="s9" aria-labelledby="s9-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · EU AI Act · Überblick · Furkan</div>
+        <h2 class="title" id="s9-title">Vier Risikostufen zur Orientierung</h2>
+      </header>
+      
+      <table class="case-table risk-overview"><thead><tr><th scope="col">Einordnung</th><th scope="col">Beispiel</th><th scope="col">Was folgt?</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Unannehmbar</th><td>Bestimmtes Social Scoring mit sachfremden Nachteilen</td><td>Die betreffende Praxis ist verboten.</td></tr>
+          <tr><th scope="row">Hoch</th><td>KI bewertet Bewerbungen für eine Vorauswahl.</td><td>Anforderungen an System und Einsatz.</td></tr>
+          <tr><th scope="row">Transparenzrisiko</th><td>Ein Chatbot gibt Auskunft.</td><td>KI-Interaktion grundsätzlich kenntlich machen.</td></tr>
+          <tr><th scope="row">Minimal</th><td>KI steuert eine Figur im Videospiel.</td><td>Für diesen typischen Einsatz greifen keine besonderen Hochrisikopflichten.</td></tr>
+        </tbody>
+      </table>
+      <p class="case-source">Vereinfachte Übersicht der Kommission. Transparenzpflichten können auch zusätzlich greifen. · <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">Europäische Kommission · Überblick und Fristen</a></p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="gesetz-aufgabe" aria-labelledby="gesetz-aufgabe-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · EU AI Act · Fallfrage · Furkan</div>
+        <h2 class="title" id="gesetz-aufgabe-title">Ein Betrieb setzt KI an zwei Stellen ein</h2><p class="case-lead">Überlegt zu zweit: Was bewirkt die jeweilige Ausgabe? Welche Schutzmaßnahme würdet ihr zuerst verlangen?</p>
+      </header>
+      <div class="case-pair">
+        <div><span class="case-kicker">Fall A</span><h3>Auskunft</h3><p>Ein Chatbot nennt Fristen und erklärt den Ablauf einer Bewerbung. Er bewertet keine Personen.</p></div>
+        <div><span class="case-kicker">Fall B</span><h3>Vorauswahl</h3><p>Ein zweites System bewertet Lebensläufe. Nur die obersten zwanzig Bewerbungen werden zur Einladung geprüft.</p></div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="gesetz-antwort" aria-labelledby="gesetz-antwort-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · EU AI Act · Auflösung · Furkan</div>
+        <h2 class="title" id="gesetz-antwort-title">Auskunft und Vorauswahl haben andere Folgen</h2>
+      </header>
+      <div class="case-pair">
+        <div><span class="case-kicker">Fall A · Auskunft</span><h3>Transparenz</h3><p>Beim direkten Kontakt soll erkennbar sein, dass der Gesprächspartner KI ist. Das Gesetz sieht eine Ausnahme vor, wenn dies aus dem Kontext offensichtlich ist.</p></div>
+        <div><span class="case-kicker">Fall B · Vorauswahl</span><h3>Hochrisiko-KI</h3><p>Die Rangliste beeinflusst, wer eine Chance auf ein Gespräch erhält. KI zur Bewertung und Auswahl von Bewerbenden ist in Anhang III aufgeführt.</p></div>
+      </div>
+      <p class="case-source">KI-Verordnung · <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50" target="_blank" rel="noopener">Art. 50</a> · <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6" target="_blank" rel="noopener">Art. 6</a> · <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3" target="_blank" rel="noopener">Anhang III Nr. 4</a></p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="s10" aria-labelledby="s10-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · EU AI Act · Hochrisiko-KI · Furkan</div>
+        <h2 class="title" id="s10-title">Wer trägt bei der Vorauswahl welche Verantwortung?</h2><p class="case-lead">Beispiel: Ein Softwareunternehmen liefert das System. Die Personalabteilung nutzt seine Rangliste.</p>
+      </header>
+      <div class="case-pair">
+        <div><span class="case-kicker">Anbieter · entwickelt das System</span><h3>Vor dem Einsatz</h3><p>Risiken untersuchen, geeignete Daten verwenden, Leistung und Grenzen dokumentieren. Das System muss menschliche Aufsicht ermöglichen.</p></div>
+        <div><span class="case-kicker">Betreiber · setzt das System ein</span><h3>Im laufenden Betrieb</h3><p>Anleitung beachten, den Betrieb überwachen und befugte, kompetente Personen mit der Aufsicht betrauen. Sie müssen Empfehlungen übergehen können.</p></div>
+      </div>
+      <p class="case-source"><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener">Art. 9–15 und 16 · KI-Verordnung</a> · <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26" target="_blank" rel="noopener">Art. 26</a></p>
+    </div>
+  </section>
+
+  <section class="slide case-slide" id="gesetz-fristen" aria-labelledby="gesetz-fristen-title">
+    <div class="case-sheet">
+      <header><div class="label">Teil B · EU AI Act · Zeitplan · Furkan</div>
+        <h2 class="title" id="gesetz-fristen-title">Die Regeln gelten schrittweise</h2>
+      </header>
+      <dl class="case-rows">
+        <div><dt>2. Februar 2025</dt><dd>Erste Verbote bestimmter KI-Praktiken und Vorgaben zur KI-Kompetenz gelten.</dd></div>
+        <div><dt>2. August 2026</dt><dd>Unter anderem gelten die Transparenzpflichten für die direkte Interaktion mit Chatbots.</dd></div>
+        <div><dt>2. Dezember 2027</dt><dd>Hochrisiko-Regeln für die erfassten Anwendungen nach Anhang III, darunter die Bewertung von Bewerbungen.</dd></div>
+        <div><dt>2. August 2028</dt><dd>Hochrisiko-Regeln für bestimmte KI-Systeme in regulierten Produkten, etwa sicherheitsrelevante Komponenten.</dd></div>
+      </dl>
+      <p class="case-source">Ausgewählte Termine · Stand Dezember 2026 · <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">Europäische Kommission · Überblick und Fristen</a> · <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj" target="_blank" rel="noopener">Änderungsverordnung (EU) 2026/1744</a></p>
+    </div>
+  </section>
+
+  <!-- 11 · Fazit -->
+  <section class="slide" id="s11" aria-label="Fazit">
+    <div class="fazit-wrap">
+      <div class="label" style="margin-bottom:10px">Zusammenfassung</div>
+      <h2 class="title">Vom Neuron zum verantwortlichen Einsatz</h2>
+      <div class="fazit-cols">
+        <div class="fazit-col">
+          <div class="n">01</div>
+          <h3>Ein Netz rechnet in Schichten</h3>
+          <p>Ein Neuron gewichtet Eingaben, addiert die Beiträge und gibt einen aktivierten Wert an die nächste Schicht weiter.</p>
+        </div>
+        <div class="fazit-col">
+          <div class="n">02</div>
+          <h3>Training formt die Gewichte</h3>
+          <p>Das Lernziel gibt vor, welche Fehler das Training verkleinert. Beim Erzeugen von Text wendet das Modell die gelernten Gewichte an.</p>
+        </div>
+        <div class="fazit-col">
+          <div class="n">03</div>
+          <h3>Der Einsatzzweck entscheidet mit</h3>
+          <p>Eine plausible Ausgabe muss zur Aufgabe passen. Bei Entscheidungen über Menschen zählen auch Fehlerraten, Aufsicht und die anwendbaren Regeln.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · Quellen -->
+  <section class="slide" id="s12" aria-label="Quellen und Diskussion">
+    <div class="bib-layout">
+      <div>
+        <div class="label" style="margin-bottom:8px">Literatur &amp; Nachweise</div>
+        <h2 class="title">Quellenverzeichnis</h2>
+        <div class="bib-list">
+          <div class="bib-item"><span>[1]</span><div><b><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">Europäische Kommission</a></b>Risikostufen und aktueller Anwendungszeitplan</div></div>
+          <div class="bib-item"><span>[2]</span><div><b><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener">Verordnung (EU) 2024/1689</a></b>KI-Verordnung · insbesondere Art. 5, 6, 9–15 und 50</div></div>
+          <div class="bib-item"><span>[3]</span><div><b><a href="https://doi.org/10.6028/NIST.IR.8280" target="_blank" rel="noopener">NIST (2019)</a></b>Face Recognition Vendor Test · Demographic Effects</div></div>
+          <div class="bib-item"><span>[4]</span><div><b><a href="https://jlucasmckay.bmi.emory.edu/global/bmi510/Reference/hiring-bias.pdf" target="_blank" rel="noopener">Jeffrey Dastin · Reuters (2018)</a></b>Bericht über Amazons Recruiting-Prototyp</div></div>
+          <div class="bib-item"><span>[5]</span><div><b><a href="https://developers.google.com/machine-learning/crash-course/neural-networks" target="_blank" rel="noopener">Google · Machine Learning Crash Course</a></b>Neuronale Netze, Gewichte und Aktivierung · <a href="https://developers.google.com/machine-learning/crash-course/llm/transformers" target="_blank" rel="noopener">Transformer und Sprachmodelle</a></div></div>
+          <div class="bib-item"><span>[6]</span><div><b>Animation · @graduate_ml</b>Sechs Ausschnitte aus dem Originalvideo.</div></div>
+        </div>
+      </div>
+      <div class="bib-right">
+        <h2>Welche Entscheidung würdet ihr selbst überprüfen?</h2>
+        <p>Denkt an die Zusammenfassung, den Auskunftsbot oder die Rangliste für Bewerbungen. Was würdet ihr überprüfen und warum?</p>
+        <div class="sign">Lukas &amp; Furkan · 09.12.2026</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog id="clip-dialog" class="clip-dialog" aria-labelledby="clip-title">
+  <div class="clip-header">
+    <h2 id="clip-title">Videoausschnitt</h2>
+    <form method="dialog"><button class="clip-close" type="submit" autofocus>Schließen</button></form>
+  </div>
+  <div class="clip-body">
+    <video id="clip-player" class="clip-player" controls muted playsinline preload="metadata" aria-label="Videoausschnitt zur Folie" aria-describedby="clip-cue"></video>
+    <div class="clip-copy">
+      <p id="clip-cue"></p>
+      <p class="clip-credit">Quelle: @graduate_ml (Kennzeichnung im Originalvideo). Ausschnitt ohne Ton.</p>
+      <p id="clip-error" class="clip-error" role="status" hidden>Der Ausschnitt konnte nicht geladen werden. Die Erklärung steht auf der Folie.</p>
+    </div>
+  </div>
+</dialog>
+
+<div id="hud">
+  <div class="hud-left">
+    <button id="prev" aria-label="Vorherige Folie">‹</button>
+    <span id="counter" aria-live="polite">01 / 23</span>
+    <button id="next" aria-label="Nächste Folie">›</button>
+  </div>
+  <div class="hud-right"><span>← → Weiter</span><button id="fullscreen" type="button" aria-keyshortcuts="F">Vollbild (F)</button></div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, n = slides.length;
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var clipDialog = document.getElementById('clip-dialog');
+  var clipPlayer = document.getElementById('clip-player');
+  var clipTitle = document.getElementById('clip-title');
+  var clipCue = document.getElementById('clip-cue');
+  var clipError = document.getElementById('clip-error');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var practiceSlide = document.getElementById('s5');
+  var answerButton = practiceSlide.querySelector('.answer-button');
+  var answer = document.getElementById('practice-result');
+  var reason = document.getElementById('practice-reason');
+  var question = answer.textContent;
+
+  function showAnswer(show){
+    reason.hidden = !show;
+    answer.textContent = show ? 'Zum Beispiel „Matte“ oder „Treppe“.' : question;
+    answerButton.setAttribute('aria-expanded', String(show));
+    answerButton.textContent = show ? 'Frage erneut zeigen' : 'Eine Fortsetzung zeigen';
+  }
+  answerButton.addEventListener('click', function(){ showAnswer(reason.hidden); });
+
+  var fullscreenButton = document.getElementById('fullscreen');
+  function toggleFullscreen(){
+    if (document.fullscreenElement) document.exitFullscreen().catch(fullscreenHint);
+    else if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(fullscreenHint);
+    else fullscreenHint();
+  }
+  function fullscreenHint(){
+    fullscreenButton.textContent = 'Vollbild über Browsermenü';
+  }
+  document.addEventListener('fullscreenchange', function(){
+    fullscreenButton.textContent = document.fullscreenElement ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+  });
+  fullscreenButton.addEventListener('click', toggleFullscreen);
+
+  function advance(){
+    if (slides[i] === practiceSlide && reason.hidden) showAnswer(true);
+    else go(i + 1);
+  }
+
+  function go(k){
+    k = Math.max(0, Math.min(n - 1, k));
+    slides.forEach(function(s, idx){
+      s.classList.toggle('active', idx === k);
+      s.inert = idx !== k;
+      s.setAttribute('aria-hidden', idx === k ? 'false' : 'true');
+    });
+    counter.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+    progress.style.width = ((k + 1) / n * 100) + '%';
+    if (i !== k) {
+      slides[k].scrollTop = 0;
+      if (slides[k] === practiceSlide) showAnswer(false);
+    }
+    i = k;
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (clipDialog.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key.toLowerCase() === 'v' && !e.repeat) {
+      var clipButton = slides[i].querySelector('.board-video');
+      if (clipButton) clipButton.click();
+      return;
+    }
+    if (e.key === ' ' && e.target instanceof Element && e.target.closest('button, a')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); advance(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(n - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!e.repeat) toggleFullscreen();
+    }
+  });
+  document.getElementById('next').addEventListener('click', advance);
+  document.getElementById('prev').addEventListener('click', function(){ go(i - 1); });
+
+  document.querySelectorAll('.board-video').forEach(function(button){
+    button.addEventListener('click', function(){
+      clipTitle.textContent = 'Videoausschnitt · ' + (button.dataset.clipTitle || slides[i].querySelector('[aria-current="step"]').textContent);
+      clipCue.textContent = button.dataset.cue;
+      clipError.hidden = true;
+      clipPlayer.src = 'assets/neuron-' + button.dataset.clip + '.mp4';
+      clipDialog.showModal();
+      if (!reduceMotion.matches) clipPlayer.play().catch(function(){});
+    });
+  });
+  clipPlayer.addEventListener('error', function(){ clipError.hidden = false; });
+  clipDialog.addEventListener('close', function(){ clipPlayer.pause(); });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
