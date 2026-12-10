@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI, Machine Learning &amp; Neuronale Netze – Grundlagen und EU AI Act</title>
+<link rel="stylesheet" href="assets/folieneditor.css">
 <style>
   @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/PlexSans.ttf") format("truetype");font-weight:100 700;font-display:swap}
   @font-face{font-family:"IBM Plex Mono";src:url("assets/fonts/PlexMono-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
@@ -975,9 +976,39 @@
     <span id="counter" aria-live="polite">01 / 23</span>
     <button id="next" aria-label="Nächste Folie">›</button>
   </div>
-  <div class="hud-right"><span>← → Weiter</span><button id="fullscreen" type="button" aria-keyshortcuts="F">Vollbild (F)</button></div>
+  <div class="hud-right"><a href="index.html" class="home-link">Startseite</a><button type="button" id="edit-deck" hidden>Bearbeiten</button><button id="fullscreen" type="button" aria-keyshortcuts="F">Vollbild (F)</button></div>
 </div>
 
+<dialog id="edit-dialog" aria-labelledby="edit-title">
+  <div class="editor-shell">
+    <header class="editor-header">
+      <h2 id="edit-title">Folien bearbeiten</h2>
+      <button type="button" id="edit-close" aria-label="Editor schließen">×</button>
+    </header>
+    <div id="edit-content">
+      <label class="editor-select">Folie<select id="edit-slide"></select></label>
+      <div id="edit-fields"></div>
+    </div>
+    <div id="edit-access" hidden>
+      <h3>Auf vyxariq.com veröffentlichen</h3>
+      <p>GitHub speichert deinen Entwurf im Präsentations-Repository. Cloudflare übernimmt diese Version automatisch.</p>
+      <label>GitHub-Zugriffstoken<input type="password" id="edit-token" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+      <p>Wähle beim Erstellen unter <b>Only select repositories</b> das Repository <b>praesi-SUD</b> und für <b>Contents</b> die Berechtigung <b>Read and write</b>. Der Editor sendet das Token direkt an GitHub und verwirft es nach dem Versuch.</p>
+      <a href="https://github.com/settings/personal-access-tokens/new?name=Folien%20ver%C3%B6ffentlichen&amp;target_name=KELLERBABG&amp;contents=write" target="_blank" rel="noopener noreferrer">Zugriffstoken bei GitHub erstellen ↗</a>
+    </div>
+    <footer class="editor-footer">
+      <p id="edit-status" role="status" aria-live="polite"></p>
+      <div class="editor-actions">
+        <button type="button" id="edit-discard" disabled>Entwurf verwerfen</button>
+        <button type="button" id="edit-preview">Vorschau</button>
+        <button type="button" id="edit-back" hidden>Zurück zum Entwurf</button>
+        <button type="button" id="edit-publish" class="primary" disabled>Veröffentlichen …</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+<script type="application/json" id="folientexte">{}</script>
+<script src="assets/folieneditor.js"></script>
 <script>
 (function(){
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
@@ -1041,7 +1072,7 @@
   }
 
   document.addEventListener('keydown', function(e){
-    if (clipDialog.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (clipDialog.open || document.getElementById('edit-dialog').open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key.toLowerCase() === 'v' && !e.repeat) {
       var clipButton = slides[i].querySelector('.board-video');
       if (clipButton) clipButton.click();
@@ -1073,6 +1104,7 @@
   clipDialog.addEventListener('close', function(){ clipPlayer.pause(); });
 
   go(0);
+  if (window.initFolieneditor) window.initFolieneditor(slides, go);
 })();
 </script>
 </body>
