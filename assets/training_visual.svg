@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 116" fill="none" role="img" aria-label="Trainings-Kreislauf: Textanfang wird verarbeitet, Vorhersage mit Ziel verglichen und Gewichte angepasst">
+  <rect width="760" height="116" rx="8" fill="#0e151a" stroke="#344149"/>
+  <g font-family="Plex, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">
+    <rect x="20" y="28" width="144" height="56" rx="6" fill="#101a22" stroke="#5894f2"/>
+    <text x="92" y="53" fill="#f2f4f4">1. Textanfang</text>
+    <text x="92" y="72" fill="#aeb9bf" font-family="PlexMono, monospace" font-size="11" font-weight="400">„Die Katze …“</text>
+
+    <path d="M168 56 H198" stroke="#68707d" stroke-width="1.6"/>
+    <polygon points="198,51 207,56 198,61" fill="#68707d"/>
+
+    <rect x="210" y="28" width="144" height="56" rx="6" fill="#102520" stroke="#78dfbf"/>
+    <text x="282" y="53" fill="#f2f4f4">2. Vorhersage</text>
+    <text x="282" y="72" fill="#78dfbf" font-family="PlexMono, monospace" font-size="11" font-weight="400">Netz schätzt Token</text>
+
+    <path d="M358 56 H388" stroke="#68707d" stroke-width="1.6"/>
+    <polygon points="388,51 397,56 388,61" fill="#68707d"/>
+
+    <rect x="400" y="28" width="150" height="56" rx="6" fill="#181512" stroke="#e88b38"/>
+    <text x="475" y="53" fill="#f2f4f4">3. Abweichung</text>
+    <text x="475" y="72" fill="#e88b38" font-family="PlexMono, monospace" font-size="11" font-weight="400">Vergleich mit Original</text>
+
+    <path d="M554 56 H584" stroke="#68707d" stroke-width="1.6"/>
+    <polygon points="584,51 593,56 584,61" fill="#68707d"/>
+
+    <rect x="596" y="28" width="144" height="56" rx="6" fill="#102520" stroke="#78dfbf"/>
+    <text x="668" y="53" fill="#f2f4f4">4. Korrektur</text>
+    <text x="668" y="72" fill="#aeb9bf" font-family="PlexMono, monospace" font-size="11" font-weight="400">Gewichte anpassen</text>
+  </g>
+  <!-- Feedback loop arc back to step 2 -->
+  <path d="M668 84 V101 H282 V90" stroke="#e88b38" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <polygon points="277,92 282,84 287,92" fill="#e88b38"/>
+</svg>

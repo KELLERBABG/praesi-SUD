@@ -319,6 +319,7 @@
   .fbar.b .pct{color:var(--red)}
   .fbar.all .fill{background:var(--ink-3)}
   .fbar .pct{text-align:right;font-variant-numeric:tabular-nums}
+  .slide-visual{display:block;width:100%;max-width:680px;max-height:clamp(120px,22vh,220px);object-fit:contain;margin:clamp(14px,2.2vh,24px) auto 0;border-radius:8px;border:1px solid var(--rule-strong);background:#0b1014}
   @media(max-width:760px){.transformer-flow{grid-template-columns:1fr}}
   .neuron-slide{--board-small:clamp(15px,1.25vw,22px)}
   .spoken-fact{border-top:1px solid var(--rule-strong);padding-top:16px;margin-top:22px;max-width:38ch;color:var(--ink-2);font-size:var(--board-small);line-height:1.5}
@@ -771,6 +772,7 @@
         <p>Bei einer neuen Eingabe nutzt das Modell seine trainierten Gewichte, um Textbaustein für Textbaustein weiterzuschreiben.</p>
       </div>
     </div>
+    <img class="slide-visual" src="assets/training_visual.jpg" alt="Trainings-Kreislauf: Eingabedaten fließen durch das Netz, das Ergebnis wird mit dem Ziel verglichen und Gewichte werden angepasst">
   </section>
 
   <section class="slide" id="s5" aria-labelledby="token-title">
@@ -793,6 +795,7 @@
       <button type="button" class="answer-button" aria-expanded="false" aria-controls="practice-result practice-reason">Eine Fortsetzung zeigen</button>
       <button type="button" class="board-video" aria-haspopup="dialog" data-clip="token" data-clip-title="Vorhersage des nächsten Tokens" data-cue="Im Video stehen mehrere mögliche Fortsetzungen des englischen Satzes zur Auswahl. Die Balken zeigen, wie das Modell diese Möglichkeiten bewertet.">▶ Video <span>V · 3 s</span></button>
       <p id="practice-reason" class="practice-reason" hidden>Das Modell wählt anhand der berechneten Wahrscheinlichkeiten ein Token aus und hängt es an. Mit dem längeren Text berechnet es das nächste Token. Auch ein einzelnes Wort kann aus mehreren Tokens bestehen.</p>
+      <img class="slide-visual" src="assets/token_visual.jpg" alt="Token-Vorhersage: Eingabe-Tokens werden im Netz verarbeitet und führen zu absteigend bewerteten Kandidaten-Balken">
     </div>
   </section>
 
@@ -853,6 +856,7 @@
         <div><span class="case-kicker">Reuters · 2018</span><h3>Auswahl von Bewerbungen</h3><p>Amazons Prototyp lernte aus früheren Bewerbungen. Er wertete unter anderem Lebensläufe mit Hinweisen auf Frauenvereine ab.</p></div>
         <div><span class="case-kicker">NIST · 2019</span><h3>Vergleich von Gesichtern</h3><p>Bei vielen der 189 untersuchten Algorithmen unterschieden sich die Fehlerraten zwischen Bevölkerungsgruppen. Die Unterschiede hingen auch von der Aufgabe ab.</p></div>
       </div>
+      <img class="slide-visual" src="assets/bias_visual.svg" alt="Veranschaulichung: Unausgewogene Trainingsdaten führen zu unterschiedlichen Trefferquoten nach Gruppe">
       <p class="case-source"><a href="https://jlucasmckay.bmi.emory.edu/global/bmi510/Reference/hiring-bias.pdf" target="_blank" rel="noopener">Reuters · Recherche zum Prototyp</a> · <a href="https://doi.org/10.6028/NIST.IR.8280" target="_blank" rel="noopener">NIST · Demographic Effects</a></p>
     </div>
   </section>
@@ -937,6 +941,7 @@
         <div><span class="case-kicker">Anbieter · entwickelt das System</span><h3>Vor dem Einsatz</h3><p>Risiken untersuchen, geeignete Daten verwenden, Leistung und Grenzen dokumentieren. Das System muss menschliche Aufsicht ermöglichen.</p></div>
         <div><span class="case-kicker">Betreiber · setzt das System ein</span><h3>Im laufenden Betrieb</h3><p>Anleitung beachten, den Betrieb überwachen und befugte, kompetente Personen mit der Aufsicht betrauen. Sie müssen Empfehlungen übergehen können.</p></div>
       </div>
+      <img class="slide-visual" src="assets/verantwortung_visual.svg" alt="Verantwortungsteilung zwischen Anbieter (Entwicklung) und Betreiber (Einsatz)">
       <p class="case-source"><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener">Art. 9–15 und 16 · KI-Verordnung</a> · <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26" target="_blank" rel="noopener">Art. 26</a></p>
     </div>
   </section>

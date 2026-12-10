@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 140" fill="none" role="img" aria-label="Schiefe Trainingsdaten (überwiegend Gruppe A) führen nach dem Training zu ungleichen Ergebnissen für Gruppe B">
+  <rect width="680" height="140" rx="8" fill="#0e151a" stroke="#344149"/>
+  <!-- 1. Trainingsdaten -->
+  <text x="110" y="28" text-anchor="middle" fill="#aeb9bf" font-family="PlexMono, monospace" font-size="11" letter-spacing="1">TRAININGSDATEN</text>
+  <g transform="translate(36, 44)">
+    <circle cx="14" cy="14" r="7" fill="#78dfbf"/><circle cx="34" cy="14" r="7" fill="#78dfbf"/><circle cx="54" cy="14" r="7" fill="#78dfbf"/><circle cx="74" cy="14" r="7" fill="#78dfbf"/><circle cx="94" cy="14" r="7" fill="#78dfbf"/><circle cx="114" cy="14" r="7" fill="#78dfbf"/>
+    <circle cx="14" cy="36" r="7" fill="#78dfbf"/><circle cx="34" cy="36" r="7" fill="#78dfbf"/><circle cx="54" cy="36" r="7" fill="#78dfbf"/><circle cx="74" cy="36" r="7" fill="#78dfbf"/><circle cx="94" cy="36" r="7" fill="#e05d54"/><circle cx="114" cy="36" r="7" fill="#e05d54"/>
+    <text x="64" y="68" text-anchor="middle" fill="#68707d" font-family="Plex, sans-serif" font-size="11.5">Unbalanced (z. B. 90 % / 10 %)</text>
+  </g>
+  <!-- Arrow 1 -->
+  <path d="M196 72 H242" stroke="#68707d" stroke-width="1.6"/>
+  <polygon points="242,67 252,72 242,77" fill="#68707d"/>
+  <!-- 2. Modell -->
+  <rect x="260" y="42" width="150" height="60" rx="6" fill="#101a22" stroke="#5894f2"/>
+  <text x="335" y="69" text-anchor="middle" fill="#f2f4f4" font-family="Plex, sans-serif" font-size="14" font-weight="600">Trainiertes Modell</text>
+  <text x="335" y="88" text-anchor="middle" fill="#aeb9bf" font-family="PlexMono, monospace" font-size="11">übernimmt Muster</text>
+  <!-- Arrow 2 -->
+  <path d="M418 72 H464" stroke="#68707d" stroke-width="1.6"/>
+  <polygon points="464,67 474,72 464,77" fill="#68707d"/>
+  <!-- 3. Ergebnis -->
+  <text x="572" y="28" text-anchor="middle" fill="#aeb9bf" font-family="PlexMono, monospace" font-size="11" letter-spacing="1">TREFFERQUOTE</text>
+  <text x="486" y="60" fill="#78dfbf" font-family="PlexMono, monospace" font-size="12">A</text>
+  <rect x="504" y="48" width="120" height="14" rx="3" fill="#78dfbf"/>
+  <text x="632" y="60" fill="#78dfbf" font-family="PlexMono, monospace" font-size="12">90 %</text>
+  <text x="486" y="92" fill="#e05d54" font-family="PlexMono, monospace" font-size="12">B</text>
+  <rect x="504" y="80" width="66" height="14" rx="3" fill="#e05d54"/>
+  <text x="578" y="92" fill="#e05d54" font-family="PlexMono, monospace" font-size="12">50 %</text>
+</svg>
