@@ -308,6 +308,17 @@
   .transformer-flow li{padding-top:14px;border-top:2px solid var(--teal)}
   .transformer-flow b{font-size:clamp(19px,1.65vw,30px)}
   .transformer-flow p{color:var(--ink-2);font-size:clamp(15px,1.35vw,23px);line-height:1.45;margin-top:8px}
+  .attn-viz{margin-top:clamp(14px,2.5vh,26px);padding:14px 18px;border:1px solid var(--rule-strong);border-radius:8px;background:#0e151a}
+  .attn-viz svg{width:100%;max-width:740px;height:auto;display:block;margin:0 auto}
+  .fair-bars{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .fbar{display:grid;grid-template-columns:110px 1fr 56px;gap:14px;align-items:center;font:500 clamp(14px,1.2vw,18px) var(--mono)}
+  .fbar .track{height:14px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+  .fbar .fill{height:100%;border-radius:4px}
+  .fbar.a .fill{background:var(--teal)}
+  .fbar.b .fill{background:var(--red)}
+  .fbar.b .pct{color:var(--red)}
+  .fbar.all .fill{background:var(--ink-3)}
+  .fbar .pct{text-align:right;font-variant-numeric:tabular-nums}
   @media(max-width:760px){.transformer-flow{grid-template-columns:1fr}}
   .neuron-slide{--board-small:clamp(15px,1.25vw,22px)}
   .spoken-fact{border-top:1px solid var(--rule-strong);padding-top:16px;margin-top:22px;max-width:38ch;color:var(--ink-2);font-size:var(--board-small);line-height:1.5}
@@ -329,6 +340,16 @@
   .token-pair h3{margin:8px 0;font:500 clamp(23px,3vw,48px)/1.15 var(--mono)}
   .token-pair p,.practice-reason{font-size:clamp(15px,1.4vw,22px);line-height:1.5}
   .token-pair b,.bib-item a{color:var(--teal)}
+  .token-bars{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .practice:has(.answer-button[aria-expanded="false"]) .token-bars{display:none}
+  .tbar{display:grid;grid-template-columns:76px 1fr 44px;gap:10px;align-items:center;font:500 13.5px var(--mono)}
+  .tbar .tok{color:var(--ink)}
+  .tbar .track{height:10px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+  .tbar .fill{height:100%;border-radius:3px;background:var(--ink-3)}
+  .tbar.top .tok,.tbar.top .pct{color:var(--teal)}
+  .tbar.top .fill{background:var(--teal)}
+  .tbar.mid .fill{background:#8ab4f8}
+  .tbar .pct{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
   .answer-button{font:500 16px var(--sans);border:1px solid var(--teal);color:var(--ink);background:#10231f;cursor:pointer;border-radius:4px;padding:10px 15px;margin-top:18px}
   .practice-reason{margin-top:12px;color:var(--ink-2);max-width:83ch}
   .clip-dialog{width:min(980px,calc(100% - 32px))}
@@ -423,7 +444,10 @@
   .case-table:not(.risk-overview) tbody tr:last-child{background:#11211f}
   .risk-overview tr>*:first-child{width:23%}
   .risk-overview tr>*:nth-child(2){width:39%}
-  .risk-overview tbody th{border-left:3px solid var(--red)}
+  .risk-overview tbody tr:nth-child(1) th{border-left:4px solid var(--red)}
+  .risk-overview tbody tr:nth-child(2) th{border-left:4px solid var(--orange)}
+  .risk-overview tbody tr:nth-child(3) th{border-left:4px solid var(--gold)}
+  .risk-overview tbody tr:nth-child(4) th{border-left:4px solid var(--teal)}
   .risk-overview tbody tr:nth-child(2) th{border-left-color:var(--orange)}
   .risk-overview tbody tr:nth-child(3) th{border-left-color:var(--gold)}
   .risk-overview tbody tr:nth-child(4) th{border-left-color:var(--teal)}
@@ -696,6 +720,21 @@
         <li><b>Kontext verknüpfen</b><p>In jedem Transformer-Block gewichtet Attention die Beiträge anderer verfügbarer Tokens. Ein kleines neuronales Netz verarbeitet die neuen Werte weiter.</p></li>
         <li><b>Ausgabe berechnen</b><p>Nach mehreren Blöcken berechnet das Modell, wie wahrscheinlich die möglichen nächsten Tokens sind.</p></li>
       </ol>
+      <div class="attn-viz" aria-label="Attention-Visualisierung: Bank verbindet sich stark mit sitze">
+        <svg viewBox="0 0 680 128" fill="none">
+          <path d="M 556 76 C 460 12, 270 12, 186 76" stroke="#78dfbf" stroke-width="3.2"/>
+          <path d="M 556 76 C 430 28, 170 28, 72 76" stroke="#8ab4f8" stroke-width="1.5" stroke-opacity="0.55"/>
+          <path d="M 556 76 C 490 42, 370 42, 314 76" stroke="#8ab4f8" stroke-width="1.2" stroke-opacity="0.35"/>
+          <text x="371" y="21" text-anchor="middle" fill="#78dfbf" font-family="PlexMono, monospace" font-size="12">starker Kontextbezug</text>
+          <g font-family="PlexMono, monospace" font-size="16" font-weight="500" text-anchor="middle">
+            <rect x="34" y="76" width="76" height="34" rx="5" fill="#121c22" stroke="#344149"/><text x="72" y="98" fill="#aeb9bf">Ich</text>
+            <rect x="138" y="76" width="96" height="34" rx="5" fill="#102520" stroke="#78dfbf" stroke-width="1.5"/><text x="186" y="98" fill="#78dfbf">sitze</text>
+            <rect x="272" y="76" width="84" height="34" rx="5" fill="#121c22" stroke="#344149"/><text x="314" y="98" fill="#aeb9bf">auf</text>
+            <rect x="392" y="76" width="84" height="34" rx="5" fill="#121c22" stroke="#344149"/><text x="434" y="98" fill="#aeb9bf">der</text>
+            <rect x="510" y="76" width="92" height="34" rx="5" fill="#102520" stroke="#78dfbf" stroke-width="1.5"/><text x="556" y="98" fill="#f2f4f4">Bank</text>
+          </g>
+        </svg>
+      </div>
       <button type="button" class="board-video" aria-haspopup="dialog" data-clip="attention" data-clip-title="Attention im Transformer" data-cue="Im Raster zeigt jede Zeile, wie stark eine Position andere Positionen berücksichtigt. Helle Felder stehen für höhere Gewichte. Danach zeigt der Clip den Aufbau eines Blocks.">▶ Video <span>V · 9 s</span></button>
     </div>
   </section>
@@ -742,7 +781,14 @@
       </header>
       <div class="token-pair">
         <div><span class="label">Bisheriger Text</span><h3>Die Katze sitzt auf der …</h3></div>
-        <div><span class="label">Mögliche Fortsetzung</span><p id="practice-result" aria-live="polite">Was könnte folgen?</p></div>
+        <div><span class="label">Mögliche Fortsetzung</span><p id="practice-result" aria-live="polite">Was könnte folgen?</p>
+          <div class="token-bars" aria-label="Berechnete Wahrscheinlichkeiten für das nächste Wort">
+            <div class="tbar top"><span class="tok">Matte</span><span class="track"><span class="fill" style="width:62%"></span></span><span class="pct">62 %</span></div>
+            <div class="tbar mid"><span class="tok">Treppe</span><span class="track"><span class="fill" style="width:21%"></span></span><span class="pct">21 %</span></div>
+            <div class="tbar"><span class="tok">Decke</span><span class="track"><span class="fill" style="width:11%"></span></span><span class="pct">11 %</span></div>
+            <div class="tbar"><span class="tok">Idee</span><span class="track"><span class="fill" style="width:2%"></span></span><span class="pct">1 %</span></div>
+          </div>
+        </div>
       </div>
       <button type="button" class="answer-button" aria-expanded="false" aria-controls="practice-result practice-reason">Eine Fortsetzung zeigen</button>
       <button type="button" class="board-video" aria-haspopup="dialog" data-clip="token" data-clip-title="Vorhersage des nächsten Tokens" data-cue="Im Video stehen mehrere mögliche Fortsetzungen des englischen Satzes zur Auswahl. Die Balken zeigen, wie das Modell diese Möglichkeiten bewertet.">▶ Video <span>V · 3 s</span></button>
@@ -789,6 +835,11 @@
           <tr><th scope="row">B</th><td>10</td><td>5</td><td>50 %</td></tr>
           <tr><th scope="row">Gesamt</th><td>100</td><td>86</td><td>86 %</td></tr></tbody>
       </table>
+      <div class="fair-bars" aria-label="Balkenvergleich der Einladungsquoten: Gruppe A 90 Prozent, Gruppe B 50 Prozent, Gesamt 86 Prozent">
+        <div class="fbar a"><span>Gruppe A</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="pct">90 %</span></div>
+        <div class="fbar b"><span>Gruppe B</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="pct">50 %</span></div>
+        <div class="fbar all"><span>Gesamt</span><span class="track"><span class="fill" style="width:86%"></span></span><span class="pct">86 %</span></div>
+      </div>
       <p class="case-source">Fiktive Zahlen zur Veranschaulichung.</p>
     </div>
   </section>
